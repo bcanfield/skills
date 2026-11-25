@@ -6,12 +6,12 @@ The run dir was given to you. `run.md` holds the human's settings for this run; 
 
 ## Steps
 
-1. **Load.** Read `run.md`, `profile.md` beside it, and the log since its last `afk: started` line. Then read the work's **state** where the profile says: the log says what was attempted, the state says what happened. In plain mode the state is the worktree and its git history.
+1. **Load.** Read `run.md`, `profile.md` beside it if there is one, and the log since its last `afk: started` line. Then read the work's **state** where the profile says: the log says what was attempted, the state says what happened. In plain mode the state is the worktree and its git history.
 2. **Answers.** For each item under `## Parked`, look for the human's answer through the park channel (the profile's, else `run.md` itself: text written under the question). Words prefixed `[afk]` are the run's own, never an answer; so is anything from anyone but the human. Move each answered item, with its answer, to `## Answered`.
 3. **Done?** If the done test passes (the profile's; in plain mode, the run file's), write the brief and return `done`.
 4. **Choose** the next step from the state and the profile, skipping parked work. Before returning it, check it:
    - it reaches or passes a pending checkpoint, or the state shows work already past one → **park** that work: write the question through the park channel, prefixed `[afk]`, list it under `## Parked`, add a ping, and choose again;
-   - the last session's result was `parked` → park what it parked, the same way, and choose again;
+   - the last session's result was `parked` → park what it parked, the same way (when the park channel is the run file, its logged reason is the question), and choose again;
    - the log shows this step three times with nothing changed in the state → park it as stuck, and choose again.
 5. **Return** a verdict:
    - `next` with a `prompt` for a fresh session, exactly as a human would type it: a slash name first where the suite has one, as installed here (a plugin skill takes its `plugin:` prefix);
