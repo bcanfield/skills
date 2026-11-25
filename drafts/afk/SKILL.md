@@ -6,61 +6,55 @@ disable-model-invocation: true
 
 # AFK
 
-The human is about to go **AFK**. You set up a **run**: a fixed loop, [afk.sh](afk.sh), that drives whatever skill suite the dev already has, one fresh headless session per **phase**, until the work is done, every branch is **parked** at a checkpoint, or the budget is spent. You come back to a **brief**, not a transcript.
+The human is about to go **AFK**. You set up a **run**: a fixed loop that drives whatever skill suite the dev already has, one fresh headless **session** per step, until the work is done, everything left is **parked** waiting on the human, or the budget is spent. The human comes back to a **brief**, not a transcript.
 
-Own as little as possible. The suite does the routing, planning, grilling, tracking, building, reviewing and PR writing; `/afk` only keeps it moving while nobody is at the keyboard, inside limits the human set. Where the suite has its own autonomy (GSD's `/gsd:autonomous`), dispatch that rather than rebuilding it.
+Own as little as possible. The suite plans, asks, tracks, builds and reviews; the run only keeps it moving while nobody is at the keyboard, inside limits the human set. Where the suite has its own autonomy settings, switch them on rather than rebuilding them.
 
 ## The contract
 
-A run needs four things from the suite: the **next step** to run, the **state** that survives between sessions, the **done test** that ends the run, and the **phase** boundaries (what one session holds). A **suite profile** records them, plus every **gate** where the suite expects a human; [profiles/matt.md](profiles/matt.md) is the worked example. Profiles live in `~/.config/afk/profiles/`. Find what this repo runs on:
+A run needs five things from the suite: the **next step** to run, the **state** that survives between sessions, the **done test** that ends the run, which steps share a **session**, and a **park channel** (where a parked question is written and how the human's answer is recognised). A **suite profile** records them, plus the suite's **gates** that never self-answer, and the native autonomy settings to switch on. [profiles/matt.md](profiles/matt.md) is the worked example; the human's own profiles live in `~/.config/afk/profiles/`. Find what this repo runs on:
 
-- A profile's **Detect** line matches → use it. If the installed suite version differs from the profile's, re-derive the gates and say so in the brief.
-- A suite is installed with no profile → draft one now, with the human, from the suite's own SKILL.md files, in the shape of `profiles/matt.md`.
-- A suite is installed but its setup never ran → run that setup now, while the human is here (in a walk-away kickoff, take the suite's own default and note it).
-- No suite → **plain mode**: the goal is the plan, each phase is one attempt at it, and the done test is the human's own words for done.
+- A profile's **Detect** line matches → use it. If the installed suite's version differs from the profile's, re-read the suite and say so in the brief.
+- A suite is installed with no profile → draft one now, with the human, from the suite's entry points, in the shape of `profiles/matt.md`.
+- A suite is installed but its own setup never ran → run that setup now, while the human is here (in a walk-away kickoff, take the suite's own default and note it).
+- No suite → **plain mode**: the goal is the plan, each session is one attempt at it, the done test is the human's own, and the run file is the park channel.
 
 ## Policy
 
-Four layers, the most specific winning: the defaults in this file → `~/.config/afk/config.md` (the machine) → `docs/agents/autonomy.md` (the repo, written only when something repo-specific is first decided) → `.git/afk/run.md` (this run). **Limits** only add up: any layer adds one, and only the human lifts one, at kickoff, recorded in `run.md`.
+Three layers, the most specific winning: `~/.config/afk/config.md` (the machine), then the repo's `docs/agents/autonomy.md` (written only when something repo-specific is first decided), then the **run file**. **Limits** only add up: any layer adds one, and only the human lifts one, at kickoff, in the run file.
 
-- **Grilling mode**: `live` (the human answers; any later gate parks) or `self` (every question is still asked; the agent takes its own recommendation and tags it "(agent-decided)").
-- **Checkpoints**: plain-language stops the human declares ("after the spec", "before the PR"). A declared checkpoint is always parked, never self-answered.
-- **One-way doors**: a decision where undoing it later costs more than redoing the work since. Decide it, flag it, keep going; topics the human names park instead.
-- **Prototype reactions** and steps only a human can take (`/wizard`, sign-ups, credentials, money) always park.
-- **Environment changes** (lint rules, coding standards, steering files): `off`, `suggest` (default: listed in the brief) or `apply` (made, and listed in the brief).
+- **Answer mode**: `self` (default: every question is still asked, and the agent takes its own recommendation, tagged "(agent-decided)") or `live` (any question parks for the human).
+- **Checkpoints**: plain-language stops the human declares ("after the plan", "before the PR"). A checkpoint always parks.
+- **One-way doors**: decisions where undoing later costs more than redoing the work since. Decided and flagged in the brief; topics the human names park instead.
+- **Environment**: what happens at the suite's retro step, if it has one. `off` skips it; `suggest` (default) runs it and lists its ideas in the brief; `apply` lets it make its changes, and lists them.
+
+[child.md](child.md) carries these rules into every session.
 
 ## Setup
 
-First run on a machine, so `~/.config/afk/config.md` is missing: ask, one at a time, leading with the default, then write it.
+First run on a machine (`~/.config/afk/config.md` is missing): ask one at a time, leading with the default, then write the file.
 
-1. **Budget** for a run, in USD. Per-child caps are soft, overshooting by up to a turn.
-2. **Ping**: a shell command that tells the human something, with the message as `$1` (an ntfy `curl`, `osascript`, `mail`, anything). Send a test ping; done when the human confirms it arrived. No ping: park comments on the tracker are the fallback.
+1. **Budget** for a run in USD. A single session is capped at a quarter of it unless the human says otherwise; caps are soft by up to one turn.
+2. **Ping**: a shell command that tells the human something, the message as `$1` (an ntfy `curl`, `osascript`, `mail`, anything). Send a test; done when the human confirms it arrived. With no ping, the run file is the only signal.
 3. **Keep-awake**: whatever the dev already uses to stop the machine sleeping, as a prefix for the launch line, or none.
-4. **Children**: permission mode (default: the user's own), the MCP servers a child needs (default none, which saves ~250k tokens a session), and a per-session timeout in minutes (default 180).
+4. **Sessions**: permission mode (default: the user's own), the MCP servers a session needs (default none, which keeps each session cheap), and a timeout in minutes (default 180).
+5. **Harness.** [afk.sh](afk.sh) drives Claude Code and is the reference. On another harness, write the equivalent launcher beside the config, with the same behaviour: a loop that runs `next.md`, then the step it returns, each as a headless session with `child.md` as system-level instructions, and the same budget, timeout, stop file and pings.
 
 ## Kickoff
 
-1. **Preflight**, as shell lines: the tree is clean; an empty commit works and is reset away (identity and signing); the tracker's auth check from the profile passes; `jq` is installed. Fix or stop on any failure: done when all four pass.
-2. **Starting point.** In `live` mode the human charts the work with the suite first, in this session, and the run picks up from the state that leaves. In `self` mode the run starts from the goal. Either way the run starts from whatever state exists.
-3. **Run file.** Write `.git/afk/run.md` (`git rev-parse --git-common-dir` finds `.git` from a worktree): the goal, a pointer to the suite's **charter** (its map, spec or ticket: point at it, never edit it), the profile, the mode, checkpoints, named one-way-door topics, limits, the environment setting, and the human's tracker login. Read it back to the human; done when they confirm it.
+1. **Preflight**, as shell lines: the tree is clean; an empty commit works and is reset away (identity and signing); the profile's auth check passes, if it has one; `jq` is installed. Done when all pass; fix or stop on any failure.
+2. **Starting point.** In `live` mode the human drives the suite's planning first, in this session, and the run picks up from the state that leaves. In `self` mode the run starts from the goal.
+3. **Run file.** Clear any previous run's files from the run dir (`<git rev-parse --git-common-dir>/afk/`), then write `run.md` there: the goal; a pointer to the suite's charter (point at it, never edit it); the profile; answer mode; checkpoints; one-way-door topics; limits; the environment setting; the human's identity on the park channel, if it's shared with the agent; empty `## Parked` and `## Answered` sections. Read it back; done when the human confirms it.
 4. **Worktree.** `git worktree add` a branch `afk/<slug>` beside the repo, where its git identity still resolves.
-5. **Run dir.** Write `.git/afk/env` (`AFK_WORKTREE`, `AFK_BUDGET_USD`, `AFK_PING`, `AFK_TIMEOUT_MIN`, optional `AFK_MODE`, `AFK_MCP_CONFIG`, `AFK_NEXT_MODEL`), and the two settings files of [Limits](#limits).
-6. **Launch** `<keep-awake> bash <this skill's dir>/afk.sh` from the repo, detached (`nohup`, tmux, whatever the machine has). Done when the log's first `next:` line appears. Then tell the human the three controls below and that it's safe to leave.
+5. **Run settings.** Write `env` in the run dir: `AFK_WORKTREE`, `AFK_BUDGET_USD`, `AFK_PING`, and any of `AFK_SESSION_USD`, `AFK_TIMEOUT_MIN`, `AFK_MODE`, `AFK_MCP_CONFIG`, `AFK_NEXT_MODEL` that differ from the defaults. Write `limits.json` as a settings file of deny rules (below).
+6. **Launch** `<keep-awake> bash <this skill's dir>/afk.sh` from the repo, detached (`nohup`, tmux, whatever the machine has). Done when the start ping arrives. Then tell the human the controls, and that it's safe to leave.
 
 ## Limits
 
-Children run with `--settings .git/afk/child-settings.json`, whose deny rules add to the user's own (verified: they merge, never replace). Default limits:
-
-- push to the default branch, merge a PR, tag or release, deploy or publish (add the repo's own deploy and publish commands);
-- edit CI config, secrets or `.env*`;
-- edit `~/.claude/**` or `~/.config/afk/**`.
-
-`child-settings.json` also denies `.git/afk/**`, so no child rewrites its own checkpoints; `next-settings.json` is the same without that rule, since `next` keeps the run file. Deny rules match command patterns, not every variant: tell the human once that protecting the default branch on their remote is the hard guarantee.
+Every session runs with `limits.json`, whose deny rules add to the user's own. Default limits: push to the default branch, merge a PR, tag or release, deploy or publish (add the repo's own deploy and publish commands); edit CI config, secrets or `.env*`; edit `~/.claude/**` or `~/.config/afk/**`. The loop adds a rule keeping steps out of the run dir itself. Deny rules match command patterns, not every variant: tell the human once that protecting the default branch on their remote is the hard guarantee.
 
 ## Controls
 
-- Stop: `touch .git/afk/stop` (the session in flight finishes first).
-- Status: `tail .git/afk/log`.
-- Resume (after answering a parked checkpoint, or anything else): run the launch line again. The loop reads state fresh, so resuming costs nothing.
-
-Each pass of the loop runs [next.md](next.md) to decide what happens next, and writes the brief when the run ends.
+- Stop: `touch <run dir>/stop` (the session in flight finishes first).
+- Status: `tail <run dir>/log`.
+- Resume (after answering under `## Parked` in `run.md`, or anything else): run the launch line again.
