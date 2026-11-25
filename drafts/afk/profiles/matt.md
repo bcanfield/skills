@@ -2,7 +2,7 @@
 
 Drafted from mattpocock-skills 1.3.1.
 
-**Detect**: the skills are installed (`/mattpocock-skills:ask-matt` as a plugin, `/ask-matt` via `npx skills`) and `docs/agents/issue-tracker.md` exists. Installed without that file means `/setup-matt-pocock-skills` hasn't run in this repo.
+**Detect**: the suite is on disk (a `mattpocock-skills` plugin, or an `ask-matt/SKILL.md` in a skills folder) and `docs/agents/issue-tracker.md` exists. On disk without that file means `/setup-matt-pocock-skills` hasn't run in this repo.
 
 ## Next step
 
@@ -17,11 +17,11 @@ The tracker named in `docs/agents/issue-tracker.md`, through that file's operati
 - **Charter**: the `wayfinder:map` issue, else the spec `/to-spec` published, else a ticket for the goal.
 - **Answers are recorded in**: wayfinder resolution comments and the map's Decisions so far; the spec's Implementation Decisions; ADRs and `GLOSSARY.md`.
 
-**Done test**: every ticket under the charter is closed, the full test suite passes on the integration branch, `/code-review` ran with its findings fixed, and a PR is open with a `/pr` body, unmerged.
+**Done test**: every ticket under the charter is closed, the full test suite passes on the integration branch, `/code-review` ran with its findings fixed, and a PR is open with a `/pr` body, unmerged (no remote: the branch is ready, and the brief carries the `/pr` body).
 
 **Park channel**: a comment on the tracker item the question is about. The answer is a later comment on it by the human's login without the `[afk]` prefix. On the local tracker, text the human adds under the question in the file.
 
-## Gates
+## Gates that always park
 
 Every "ask the user" in the suite self-answers in `self` mode except these:
 

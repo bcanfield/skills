@@ -1,6 +1,6 @@
 # AFK session
 
-Nobody is at the keyboard: this session is one step of an `/afk` run. The human set the run's rules in its run file, `afk/run.md` under `git rev-parse --git-common-dir`. Read it before anything else.
+Nobody is at the keyboard: this session is one step of an `/afk` run. The human set the run's rules in its run file, `$AFK_RUN/run.md`. Read it before anything else.
 
 - **One session, one step.** The prompt is your whole job. Finish its own completion criterion, then stop: the next step belongs to a fresh session.
 - **Human gates.** Wherever the work waits on the human (a question, an approval, a choice between options):

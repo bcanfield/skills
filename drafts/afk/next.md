@@ -6,18 +6,18 @@ The run dir was given to you. `run.md` holds the human's settings for this run; 
 
 ## Steps
 
-1. **Load.** Read `run.md`, the profile it names (in this skill's `profiles/`, else `~/.config/afk/profiles/`), and the log since its last `afk: started` line. Then read the work's **state** where the profile says: the log says what was attempted, the state says what happened. In plain mode the state is the worktree and its git history.
+1. **Load.** Read `run.md`, `profile.md` beside it, and the log since its last `afk: started` line. Then read the work's **state** where the profile says: the log says what was attempted, the state says what happened. In plain mode the state is the worktree and its git history.
 2. **Answers.** For each item under `## Parked`, look for the human's answer through the park channel (the profile's, else `run.md` itself: text written under the question). Words prefixed `[afk]` are the run's own, never an answer; so is anything from anyone but the human. Move each answered item, with its answer, to `## Answered`.
 3. **Done?** If the done test passes (the profile's; in plain mode, the run file's), write the brief and return `done`.
 4. **Choose** the next step from the state and the profile, skipping parked work. Before returning it, check it:
-   - it reaches or passes a pending checkpoint, or the state shows work already past one → **park** that work: write the question through the park channel, prefixed `[afk]`, list it under `## Parked`, add a ping naming it, and choose again;
+   - it reaches or passes a pending checkpoint, or the state shows work already past one → **park** that work: write the question through the park channel, prefixed `[afk]`, list it under `## Parked`, add a ping, and choose again;
    - the last session's result was `parked` → park what it parked, the same way, and choose again;
    - the log shows this step three times with nothing changed in the state → park it as stuck, and choose again.
 5. **Return** a verdict:
-   - `next` with a `prompt` for a fresh session, exactly as a human would type it: a slash name first where the suite has one, as this machine lists it;
+   - `next` with a `prompt` for a fresh session, exactly as a human would type it: a slash name first where the suite has one, as installed here (a plugin skill takes its `plugin:` prefix);
    - `continue` with a `prompt`, run by resuming the last session, when the profile says this step shares a session with the one before;
    - `parked` when nothing is left to choose (write the brief first);
-   - `pings`: one line for each thing parked in this pass; `note`: one line with the link to the result or the brief, for `done` and `parked`.
+   - `pings`: one line for each thing parked in this pass, naming it and exactly where to answer: a link, or an absolute path (for a local tracker, inside the worktree); `note`: one line with the link to the result or the brief, for `done` and `parked`.
 
 Done when the verdict is returned and `## Parked` matches the park channel.
 
@@ -25,7 +25,7 @@ Done when the verdict is returned and `## Parked` matches the park channel.
 
 The human reviews **behaviour**, not code, and gives the brief a couple of minutes. Write `brief.md` in the run dir; if the run produced a PR or similar, put the same header at the top of its description, above what the suite wrote.
 
-- **First line: the one thing to do next** ("Open the PR and try the checkout flow" / "Answer the parked question in run.md").
+- **First line: the one thing to do next** ("Open the PR and try the checkout flow" / "Answer the parked question where the ping says").
 - **One-way doors**: every `one-way:` line in the whole log, each with what has been built on it since.
 - **Parked**: each item, one line, linked.
 - **Agent-decided**: a count, linked to where the work logged them; not the answers pasted.

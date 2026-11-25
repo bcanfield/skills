@@ -1,26 +1,39 @@
 #!/usr/bin/env bash
 # afk.sh: the /afk loop, for Claude Code. A fixed file: never hand-edit it.
-# Judgement lives in next.md and child.md; this run's settings in <git-common-dir>/afk/.
-# Run it from the repo:   <keep-awake prefix> bash <skill-dir>/afk.sh
+# Judgement lives in next.md and child.md; this run's settings in its run dir,
+# outside .git (headless sessions may not edit there). Kickoff copies this file,
+# next.md, child.md, limits.json and the profile (as profile.md) into the run dir.
+#   bash afk.sh --where                          print the run dir and exit
+#   <keep-awake prefix> bash <run dir>/afk.sh    run the loop, from the repo
 set -u
 export LC_ALL=C
 
 SKILL_DIR=$(cd "$(dirname "$0")" && pwd)
-RUN="$(cd "$(git rev-parse --git-common-dir)" && pwd)/afk"
 die()   { echo "afk: $*" >&2; exit 1; }
 isnum() { case $1 in '' | *[!0-9.]* | *.*.*) return 1 ;; esac; }
 calc()  { awk "BEGIN { printf \"%.4f\", $1 }"; }
 lt()    { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a < b) }'; }
 uuid()  { { uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid; } | tr '[:upper:]' '[:lower:]'; }
 
+# The run dir: <state>/afk/<main checkout's name>-<cksum of the git common dir>,
+# the same from the main checkout and from any of its worktrees.
+COMMON=$(git rev-parse --git-common-dir 2>/dev/null) && COMMON=$(cd "$COMMON" && pwd -P) || die "not in a git repo"
+SUM=$(printf '%s' "$COMMON" | cksum | awk '{ print $1 }')
+RUN="${XDG_STATE_HOME:-$HOME/.local/state}/afk/$(basename "$(dirname "$COMMON")")-$SUM"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/afk"
+if [ "${1:-}" = --where ]; then echo "$RUN"; exit 0; fi
+
 command -v jq >/dev/null || die "jq is required"
 [ -f "$RUN/env" ] && [ -f "$RUN/limits.json" ] || die "no run set up in $RUN; start one with /afk"
+# The machine's defaults, then this run's: the run wins.
+# shellcheck source=/dev/null
+[ ! -f "$CONF/env" ] || . "$CONF/env"
 # shellcheck source=/dev/null
 . "$RUN/env"
 [ -d "${AFK_WORKTREE:-}" ] || die "AFK_WORKTREE is not a directory"
 isnum "${AFK_BUDGET_USD:-}" || die "AFK_BUDGET_USD must be a number"
-: "${AFK_SESSION_USD:=$(calc "$AFK_BUDGET_USD / 4")}" "${AFK_TIMEOUT_MIN:=180}"
-isnum "$AFK_SESSION_USD" || die "AFK_SESSION_USD must be a number"
+: "${AFK_SESSION_USD:=}" "${AFK_TIMEOUT_MIN:=180}"
+[ -z "$AFK_SESSION_USD" ] || isnum "$AFK_SESSION_USD" || die "AFK_SESSION_USD must be a number"
 case $AFK_TIMEOUT_MIN in '' | *[!0-9]*) die "AFK_TIMEOUT_MIN must be whole minutes" ;; esac
 
 LOG="$RUN/log"
@@ -39,10 +52,21 @@ trap 'log "loop killed"; exit 130' INT TERM HUP
 rm -f "$RUN/stop"
 set -m
 
-# Steps may not touch the run dir: an absolute-path rule, written here, not by a model.
-jq --arg d "$RUN" '.permissions.deny = ((.permissions.deny // []) + ["Edit(/\($d)/**)", "Write(/\($d)/**)"])' \
-  "$RUN/limits.json" > "$RUN/step-settings.json" || die "limits.json is not valid JSON"
+# Limits: limits.json with <BRANCH> set to the default branch. Steps may not
+# edit the run dir; the next session may (--allowedTools below). Absolute-path
+# rules, written here, not by a model.
+BRANCH=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null) && BRANCH=${BRANCH#origin/}
+[ -n "$BRANCH" ] || BRANCH=$(git config init.defaultBranch) || BRANCH=main
+[ -n "$BRANCH" ] || BRANCH=main
+# The config dir is protected wherever XDG_CONFIG_HOME puts it, not only at ~/.config/afk.
+jq --arg b "$BRANCH" --arg c "$CONF" '.permissions.deny = [(.permissions.deny // [])[] | gsub("<BRANCH>"; $b)] + ["Edit(/\($c)/**)"]' \
+  "$RUN/limits.json" > "$RUN/next-settings.json" || die "limits.json is not valid JSON"
+jq --arg d "$RUN" '.permissions.deny += ["Edit(/\($d)/**)"]' \
+  "$RUN/next-settings.json" > "$RUN/step-settings.json" || die "could not write step-settings.json"
 
+# Every session may read the run dir and the machine config (profiles).
+DIRS=(--add-dir "$RUN")
+[ ! -d "$CONF" ] || DIRS+=(--add-dir "$CONF")
 MCP=(--strict-mcp-config)
 [ -z "${AFK_MCP_CONFIG:-}" ] || MCP+=(--mcp-config "$AFK_MCP_CONFIG")
 MODE=()
@@ -63,11 +87,12 @@ LAST_SID= LAST_TOTAL=0
 session() {
   local sid=$1 resume=$2 settings=$3 schema=$4 prompt=$5 cap waited=0 prev=0 id
   shift 5
-  cap=$(awk -v r="$(calc "$AFK_BUDGET_USD - $SPENT")" -v s="$AFK_SESSION_USD" 'BEGIN { printf "%.2f", (r < s ? r : s) }')
+  # Unset AFK_SESSION_USD: the session may spend what is left of the budget.
+  cap=$(awk -v r="$(calc "$AFK_BUDGET_USD - $SPENT")" -v s="${AFK_SESSION_USD:-}" 'BEGIN { printf "%.2f", (s == "" || r < s ? r : s) }')
   if [ "$resume" = 1 ]; then id=(--resume "$sid"); prev=$LAST_TOTAL; else id=(--session-id "$sid"); fi
   rm -f "$RUN/out.json"
-  (cd "$AFK_WORKTREE" && CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 exec claude -p "$prompt" \
-    --output-format json --json-schema "$schema" --settings "$settings" "${MCP[@]}" ${MODE[@]+"${MODE[@]}"} \
+  (cd "$AFK_WORKTREE" && AFK_RUN=$RUN CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 exec claude -p "$prompt" \
+    --output-format json --json-schema "$schema" --settings "$settings" "${DIRS[@]}" "${MCP[@]}" ${MODE[@]+"${MODE[@]}"} \
     --max-budget-usd "$cap" "${id[@]}" "$@" < /dev/null > "$RUN/out.json" 2>> "$RUN/stderr") &
   CHILD=$!
   while kill -0 "$CHILD" 2>/dev/null; do
@@ -101,8 +126,9 @@ while :; do
   if [ -f "$RUN/stop" ]; then log "stopped by stop file"; exit 0; fi
   if ! lt "$SPENT" "$AFK_BUDGET_USD"; then ping "afk: budget spent (\$$SPENT of \$$AFK_BUDGET_USD). Log: $LOG"; exit 0; fi
 
-  session "$(uuid)" 0 "$RUN/limits.json" "$NEXT_SCHEMA" \
-    "Read $SKILL_DIR/next.md and follow it. Run dir: $RUN" ${AFK_NEXT_MODEL:+--model "$AFK_NEXT_MODEL"}
+  session "$(uuid)" 0 "$RUN/next-settings.json" "$NEXT_SCHEMA" \
+    "Read $SKILL_DIR/next.md and follow it. Run dir: $RUN" --allowedTools "Edit(/$RUN/**)" \
+    ${AFK_NEXT_MODEL:+--model "$AFK_NEXT_MODEL"}
   verdict=$(field '.verdict // ""') prompt=$(field '.prompt // ""') note=$(field '.note // ""')
   while IFS= read -r m; do [ -z "$m" ] || ping "$m"; done < <(field '.pings[]?')
 
