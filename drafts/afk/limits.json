@@ -15,9 +15,14 @@
       "Bash(git push * --tags*)",
       "Bash(git push * --follow-tags*)",
       "Bash(git push *refs/tags/*)",
+      "Bash(git push * tag *)",
+      "Bash(git tag *)",
+      "Bash(git push * refs/heads/<BRANCH>)",
       "Bash(gh pr merge*)",
+      "Bash(gh api *merge*)",
       "Bash(glab mr merge*)",
       "Bash(gh release *)",
+      "Bash(gh api *releases*)",
       "Bash(glab release *)",
       "Bash(npm publish*)",
       "Bash(pnpm publish*)",
@@ -29,9 +34,12 @@
       "Bash(docker push*)",
       "Edit(//**/.github/workflows/**)",
       "Edit(//**/.gitlab-ci.yml)",
+      "Edit(//**/.github/actions/**)",
+      "Edit(//**/.gitlab/**)",
+      "Edit(//**/.circleci/**)",
+      "Edit(//**/Jenkinsfile)",
       "Edit(//**/.env*)",
-      "Edit(~/.claude/**)",
-      "Edit(~/.config/afk/**)"
+      "Edit(~/.claude/**)"
     ]
   }
 }
