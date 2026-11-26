@@ -17,7 +17,7 @@ The tracker named in `docs/agents/issue-tracker.md`, through that file's operati
 - **Charter**: the `wayfinder:map` issue, else the spec `/to-spec` published, else a ticket for the goal.
 - **Answers are recorded in**: wayfinder resolution comments and the map's Decisions so far; the spec's Implementation Decisions; ADRs and `GLOSSARY.md`.
 
-**Done test**: every ticket under the charter is closed, the full test suite passes on the integration branch, `/code-review` ran with its findings fixed, and a PR is open with a `/pr` body, unmerged (no remote: the branch is ready, and the brief carries the `/pr` body).
+**Done test**: every ticket under the charter is closed, the full test suite passes on the integration branch, `/code-review` ran with its findings fixed, and the work has landed: `pr`, a PR into the base with a `/pr` body, unmerged; `merge`, the integration branch merged into the base; `branch` or no remote, the branch is ready and the brief carries the `/pr` body.
 
 **Park channel**: a comment on the tracker item the question is about. The answer is a later comment on it by the human's login without the `[afk]` prefix. On the local tracker, text the human adds under the question in the file.
 
@@ -34,7 +34,7 @@ A decision `/domain-modeling` would record as an ADR is a one-way door. Scope cu
 
 ## Limits
 
-Add: merging the integration branch or PR (`/implement-spec` stops at "mark it ready for review"). Pushing `research/<name>` and `prototype/<name>` branches is fine: they are never merged.
+Unless landing is `merge`, add: merging the integration branch or PR (`/implement-spec` stops at "mark it ready for review"). Pushing `research/<name>` and `prototype/<name>` branches is fine: they are never merged.
 
 ## Native autonomy settings
 
