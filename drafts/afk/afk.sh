@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # afk.sh: the /afk loop, for Claude Code. A fixed file: never hand-edit it.
-# Judgement lives in next.md and child.md; this run's settings in its run dir,
-# outside .git (headless sessions may not edit there). Kickoff copies this file,
-# next.md, child.md, limits.json and the profile (as profile.md) into the run dir.
-#   bash afk.sh --where                          print the run dir and exit
-#   <keep-awake prefix> bash <run dir>/afk.sh    run the loop, from the repo
+# Judgement lives in next.md and child.md. The run's fixed inputs live in
+# <run dir>/fixed, outside .git: kickoff copies this file, next.md, child.md,
+# limits.json and the profile (as profile.md) there and writes run.md and env.
+# The loop makes fixed/ read-only, so no session's shell can change the run's
+# rules; everything else in the run dir is the run's working state.
+#   bash afk.sh --where                                print the run dir and exit
+#   <keep-awake prefix> bash <run dir>/fixed/afk.sh    run the loop, from the repo
 set -u
 export LC_ALL=C
 
@@ -24,12 +26,13 @@ CONF="${XDG_CONFIG_HOME:-$HOME/.config}/afk"
 if [ "${1:-}" = --where ]; then echo "$RUN"; exit 0; fi
 
 command -v jq >/dev/null || die "jq is required"
-[ -f "$RUN/env" ] && [ -f "$RUN/limits.json" ] || die "no run set up in $RUN; start one with /afk"
+FIX="$RUN/fixed"
+[ -f "$FIX/env" ] && [ -f "$FIX/limits.json" ] || die "no run set up in $RUN; start one with /afk"
 # The machine's defaults, then this run's: the run wins.
 # shellcheck source=/dev/null
 [ ! -f "$CONF/env" ] || . "$CONF/env"
 # shellcheck source=/dev/null
-. "$RUN/env"
+. "$FIX/env"
 [ -d "${AFK_WORKTREE:-}" ] || die "AFK_WORKTREE is not a directory"
 isnum "${AFK_BUDGET_USD:-}" || die "AFK_BUDGET_USD must be a number"
 : "${AFK_SESSION_USD:=}" "${AFK_TIMEOUT_MIN:=180}"
@@ -46,7 +49,7 @@ nap()  { local t=0; while [ "$t" -lt "$1" ] && [ ! -f "$RUN/stop" ]; do sleep 10
 if [ -f "$RUN/pid" ] && kill -0 "$(cat "$RUN/pid")" 2>/dev/null; then die "already running (pid $(cat "$RUN/pid"))"; fi
 echo $$ > "$RUN/pid"
 CHILD=
-cleanup() { [ -z "$CHILD" ] || kill -TERM -- "-$CHILD" 2>/dev/null; rm -f "$RUN/pid"; }
+cleanup() { [ -z "$CHILD" ] || kill -TERM -- "-$CHILD" 2>/dev/null; chmod -R a-w "$FIX" 2>/dev/null; rm -f "$RUN/pid"; }
 trap cleanup EXIT
 trap 'log "loop killed"; exit 130' INT TERM HUP
 rm -f "$RUN/stop"
@@ -54,15 +57,17 @@ set -m
 
 # Limits: limits.json with <BRANCH> set to the default branch. Steps may not
 # edit the run dir; the next session may (--allowedTools below). Absolute-path
-# rules, written here, not by a model.
+# rules, written here, not by a model, into fixed/, which is then locked.
+chmod -R u+w "$FIX" || die "cannot unlock $FIX"
 BRANCH=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null) && BRANCH=${BRANCH#origin/}
 [ -n "$BRANCH" ] || BRANCH=$(git config init.defaultBranch) || BRANCH=main
 [ -n "$BRANCH" ] || BRANCH=main
 # The config dir is protected wherever XDG_CONFIG_HOME puts it, not only at ~/.config/afk.
 jq --arg b "$BRANCH" --arg c "$CONF" '.permissions.deny = [(.permissions.deny // [])[] | gsub("<BRANCH>"; $b)] + ["Edit(/\($c)/**)"]' \
-  "$RUN/limits.json" > "$RUN/next-settings.json" || die "limits.json is not valid JSON"
+  "$FIX/limits.json" > "$FIX/next-settings.json" || die "limits.json is not valid JSON"
 jq --arg d "$RUN" '.permissions.deny += ["Edit(/\($d)/**)"]' \
-  "$RUN/next-settings.json" > "$RUN/step-settings.json" || die "could not write step-settings.json"
+  "$FIX/next-settings.json" > "$FIX/step-settings.json" || die "could not write step-settings.json"
+chmod -R a-w "$FIX" || die "cannot lock $FIX"
 
 # Every session may read the run dir and the machine config (profiles).
 DIRS=(--add-dir "$RUN")
@@ -73,7 +78,7 @@ MODE=()
 [ -z "${AFK_MODE:-}" ] || MODE=(--permission-mode "$AFK_MODE")
 
 NEXT_SCHEMA='{"type":"object","required":["verdict"],"properties":{"verdict":{"enum":["next","continue","done","parked"]},"prompt":{"type":"string"},"pings":{"type":"array","items":{"type":"string"}},"note":{"type":"string"}}}'
-STEP_SCHEMA='{"type":"object","required":["status"],"properties":{"status":{"enum":["done","parked","failed"]},"reason":{"type":"string"},"one_way":{"type":"array","items":{"type":"string"}}}}'
+STEP_SCHEMA='{"type":"object","required":["status"],"properties":{"status":{"enum":["done","parked","failed"]},"reason":{"type":"string"},"one_way":{"type":"array","items":{"type":"string"}},"decided":{"type":"array","items":{"type":"string"}},"handoff":{"type":"string"}}}'
 
 # Spend is kept in memory; `cost` holds each session's latest total, for resuming.
 # A resumed session reports its whole conversation's total, so only the rise counts.
@@ -126,8 +131,8 @@ while :; do
   if [ -f "$RUN/stop" ]; then log "stopped by stop file"; exit 0; fi
   if ! lt "$SPENT" "$AFK_BUDGET_USD"; then ping "afk: budget spent (\$$SPENT of \$$AFK_BUDGET_USD). Log: $LOG"; exit 0; fi
 
-  session "$(uuid)" 0 "$RUN/next-settings.json" "$NEXT_SCHEMA" \
-    "Read $SKILL_DIR/next.md and follow it. Run dir: $RUN" --allowedTools "Edit(/$RUN/**)" \
+  session "$(uuid)" 0 "$FIX/next-settings.json" "$NEXT_SCHEMA" \
+    "Read $SKILL_DIR/next.md and follow it. Run dir: $RUN. Spent \$$SPENT of the \$$AFK_BUDGET_USD budget." --allowedTools "Edit(/$RUN/**)" \
     ${AFK_NEXT_MODEL:+--model "$AFK_NEXT_MODEL"}
   verdict=$(field '.verdict // ""') prompt=$(field '.prompt // ""') note=$(field '.note // ""')
   while IFS= read -r m; do [ -z "$m" ] || ping "$m"; done < <(field '.pings[]?')
@@ -146,12 +151,18 @@ while :; do
         sid=$(uuid) resume=0
       fi
       log "$verdict: $prompt"
-      session "$sid" "$resume" "$RUN/step-settings.json" "$STEP_SCHEMA" "$prompt" \
+      session "$sid" "$resume" "$FIX/step-settings.json" "$STEP_SCHEMA" "$prompt" \
         --append-system-prompt-file "$SKILL_DIR/child.md"
       if [ "$RC" -eq 124 ]; then LAST_SID= LAST_TOTAL=0; else LAST_SID=$sid LAST_TOTAL=$TOTAL; fi
       status=$(field '.status // "none"')
       log "result: $status $(field '.reason // ""')"
       while IFS= read -r d; do [ -z "$d" ] || log "one-way: $d"; done < <(field '.one_way[]?')
+      while IFS= read -r d; do [ -z "$d" ] || log "decided: $d"; done < <(field '.decided[]?')
+      # A handoff has nowhere in the work to live: keep it for the brief.
+      if [ -n "$(field '.handoff // ""')" ]; then
+        h="$RUN/handoff/$(date -u +%Y%m%dT%H%M%SZ).md"; mkdir -p "$RUN/handoff"
+        field '.handoff' > "$h"; log "handoff: $h"
+      fi
       [ "$status" != done ] || same=0 last= ;;
     *) [ "$RC" -ne 0 ] || RC=1; log "next gave no verdict (exit $RC)" ;;
   esac
