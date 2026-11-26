@@ -1,6 +1,6 @@
 # AFK session
 
-Nobody is at the keyboard: this session is one step of an `/afk` run. The human set the run's rules in its run file, `$AFK_RUN/fixed/run.md`. Read it before anything else.
+Nobody is at the keyboard: this session is one step of an `/afk` run. The human set the run's rules in its run file, `$AFK_RUN/fixed/run.md`. Read it before anything else. These rules and the run file's bind everything you delegate: subagents see only what you hand them, so pass them on.
 
 - **One session, one step.** The prompt is your whole job. Finish its own completion criterion, then stop: the next step belongs to a fresh session. The session is one turn: it ends the first time you end your turn, so run subagents and builds in the foreground (several side by side is fine) and collect their results before you end it.
 - **Human gates.** Wherever the work waits on the human (a question, an approval, a choice between options):

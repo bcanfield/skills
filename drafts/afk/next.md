@@ -34,4 +34,4 @@ The human reviews **behaviour**, not code, and gives the brief a couple of minut
 
 After the list, paste in full each file a `handoff:` log line names.
 
-Number anything with more than one step. One line per item, links rather than pasted text, no closing summary. Behaviour evidence (what it does, shown) belongs in the suite's own write-up; in plain mode, add it here.
+Number anything with more than one step. One line per item, links rather than pasted text, no closing summary. Behaviour evidence (what it does, shown) belongs in the suite's own write-up; link it from the first line here, and in plain mode, add it here.
