@@ -11,13 +11,15 @@ The run dir was given to you. `fixed/run.md` holds the human's settings for this
 3. **Done?** If the done test passes (the profile's; in plain mode, `run.md`'s), write the brief and return `done`.
 4. **Choose** the next step from the state and the profile, skipping parked work. Before returning it, check it:
    - it reaches or passes a pending checkpoint (one whose question isn't under `## Answered`), or the state shows work already past one → **park** that work: write the question through the park channel, prefixed `[afk]`, list it under `## Parked`, add a ping, and choose again;
-   - the last session's result was `parked` → list what it parked under `## Parked` and add a ping: the session already wrote the question, except on `parked.md`, where its logged reason is the question to write; choose again;
-   - the log shows this step three times with nothing changed in the state → park it as stuck, and choose again.
+   - the last session's result was `parked` on the human (a job left running is a `wait`, not a park) → list what it parked under `## Parked` and add a ping: the session already wrote the question, except on `parked.md`, where its logged reason is the question to write; choose again;
+   - the log shows this step three times with nothing changed in the state, or a job still running well past when it should have finished → park it as stuck, and choose again.
 5. **Return** a verdict:
    - `next` with a `prompt` for a fresh session, exactly as a human would type it: a slash name first where the suite has one, as installed here (a plugin skill takes its `plugin:` prefix), and only one per prompt, since a headless session expands only the first;
    - `continue` with a `prompt`, run by resuming the last session, when the profile says this step shares a session with the one before;
+   - `wait` with `minutes`, about when it should finish (at most 240), when all that's left, parked work aside, waits on a job the run started that you can check from here and that is still running: the loop sleeps, then runs this pass again. A job isn't parked: it gets no ping and no place under `## Parked`;
    - `parked` when nothing is left to choose (write the brief first);
-   - `pings`: one line for each thing parked in this pass, naming it and exactly where to answer: a link, or an absolute path (for a local tracker, inside the worktree); `note`: one line with the link to the result or the brief, for `done` and `parked`.
+   - `pings`: one line for each thing parked in this pass, naming it and exactly where to answer: a link, or an absolute path (for a local tracker, inside the worktree);
+   - `note`: one line. For `done` and `parked`, the link to the result or the brief; for `wait`, what is awaited and how you'll know it finished.
 
 Done when the verdict is returned and `parked.md` matches the park channel.
 
@@ -30,7 +32,7 @@ The human reviews **behaviour**, not code, and gives the brief a couple of minut
 - **Parked**: each item, one line, linked.
 - **Agent-decided**: a count, linked to where the work logged them; answers that had nowhere else to go are the log's `decided:` lines, one per line here.
 - **Environment**: changes made or suggested, per the run's setting.
-- **Run**: steps run (the log's `result:` lines), spend against the budget (from your prompt), and time from the log's first line to now.
+- **Run**: steps run (the log's `result:` lines), spend against the budget (from your prompt), time from the log's first line to now, and any job still running, with how to check it.
 
 After the list, paste in full each file a `handoff:` log line names.
 

@@ -41,7 +41,7 @@ First run on a machine (`~/.config/afk/env` is missing): ask one at a time, lead
 2. **Ping**: a shell command that tells the human something, the message as `$1` (an ntfy `curl`, `osascript`, `mail`, anything). Send a test; done when the human confirms it arrived. With no ping, the run dir is the only signal.
 3. **Keep-awake** (`AFK_KEEP_AWAKE`, read only by kickoff): a prefix for the launch line. Default to the platform's usual tool (`caffeinate -i` on macOS, `systemd-inhibit` on Linux), else none.
 4. **Sessions**: permission mode (recommend the user's `auto`: any other mode denies headless Bash calls that aren't read-only, such as tests, commits and `gh`, so it needs an allow list in the run's settings), the MCP servers a session needs (default none, which keeps each session cheap), and a timeout in minutes (default 180).
-5. **Harness.** [afk.sh](afk.sh) drives Claude Code and is the reference. On another harness, kickoff writes the equivalent launcher into the run dir in its place, with the same behaviour: a loop that runs `next.md`, then the step it returns, each as a headless session with `child.md` as system-level instructions, and the same budget, timeout, stop file and pings.
+5. **Harness.** [afk.sh](afk.sh) drives Claude Code and is the reference. On another harness, kickoff writes the equivalent launcher into the run dir in its place, with the same behaviour: a loop that runs `next.md`, then the step it returns (or, for a `wait`, sleeps and runs `next.md` again), each as a headless session with `child.md` as system-level instructions, and the same budget, timeout, stop file and pings.
 
 ## Kickoff
 

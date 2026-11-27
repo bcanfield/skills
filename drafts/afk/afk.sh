@@ -83,7 +83,7 @@ MCP=(--strict-mcp-config)
 MODE=()
 [ -z "${AFK_MODE:-}" ] || MODE=(--permission-mode "$AFK_MODE")
 
-NEXT_SCHEMA='{"type":"object","required":["verdict"],"properties":{"verdict":{"enum":["next","continue","done","parked"]},"prompt":{"type":"string"},"pings":{"type":"array","items":{"type":"string"}},"note":{"type":"string"}}}'
+NEXT_SCHEMA='{"type":"object","required":["verdict"],"properties":{"verdict":{"enum":["next","continue","wait","done","parked"]},"prompt":{"type":"string"},"minutes":{"type":"integer"},"pings":{"type":"array","items":{"type":"string"}},"note":{"type":"string"}}}'
 STEP_SCHEMA='{"type":"object","required":["status"],"properties":{"status":{"enum":["done","parked","failed"]},"reason":{"type":"string"},"one_way":{"type":"array","items":{"type":"string"}},"decided":{"type":"array","items":{"type":"string"}},"handoff":{"type":"string"}}}'
 
 # Spend: `cost` holds each session's latest total (the last line per session
@@ -100,7 +100,7 @@ LAST_SID= LAST_TOTAL=0
 RESERVE=1
 
 # The prompt a timed-out session is resumed with, once, to end its step.
-WRAP_UP="Your time is up: the loop stopped your last turn. Start no new work. Stop anything you started that is still running (your earlier shells are gone, so find it by process id or port), make sure what you finished is saved where the work keeps it, and return your result now. For a step, that is status failed unless its completion criterion is met, with a reason saying what is done and what is left, so the next session can pick it up; if you were choosing the next step, return your choice."
+WRAP_UP="Your time is up: the loop stopped your last turn. Start no new work. Stop anything you started that is still running, except a job your rules let outlive the session (your earlier shells are gone, so find it by process id or port), make sure what you finished is saved where the work keeps it, and return your result now. For a step, that is status failed unless its completion criterion is met or it left such a job running, with a reason saying what is done and what is left, so the next session can pick it up; if you were choosing the next step, return your choice."
 
 # claude_run <seconds> <claude args...>: one headless claude, its output in
 # out.json. Sets RC, 124 when it runs past <seconds> and is killed.
@@ -168,7 +168,7 @@ next_pass() {
   session "$(uuid)" 0 "$1" "$NEXT_SETTINGS" "$NEXT_SCHEMA" \
     "$NEXT_MD
 
-Run dir: $RUN. Spent \$$SPENT of the \$$AFK_BUDGET_USD budget.$2" --allowedTools "Edit(/$RUN/**)" \
+Run dir: $RUN. Spent \$$SPENT of the \$$AFK_BUDGET_USD budget. Sessions time out after ${AFK_TIMEOUT_MIN}m.$2" --allowedTools "Edit(/$RUN/**)" \
     ${AFK_NEXT_MODEL:+--model "$AFK_NEXT_MODEL"}
 }
 
@@ -199,6 +199,11 @@ while :; do
   case $verdict in
     done)   log "done"; ping "afk: done. $note"; exit 0 ;;
     parked) log "all parked"; ping "afk: waiting on you. $note"; exit 0 ;;
+    # Waiting on a job the run started: sleep, then look again (1 to 240 minutes).
+    wait)
+      m=$(field '.minutes // 60'); case $m in '' | *[!0-9]*) m=60 ;; ????*) m=240 ;; esac
+      [ "$m" -ge 1 ] || m=1; [ "$m" -le 240 ] || m=240
+      log "wait ${m}m: $note"; nap $((m * 60)) ;;
     next | continue)
       # The same step failing again and again means the run is stuck.
       if [ "$prompt" = "$last" ]; then same=$((same + 1)); else same=1 last=$prompt; fi
