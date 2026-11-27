@@ -99,38 +99,61 @@ LAST_SID= LAST_TOTAL=0
 # Held back from every step, so the brief can always be written.
 RESERVE=1
 
-# session <id> <resume 0|1> <cap> <settings> <schema> <prompt> [claude args...]
-# One headless session with a timeout, a budget cap and structured output.
-# Sets RC (124 on timeout), OUT (the structured result as JSON) and TOTAL.
-session() {
-  local sid=$1 resume=$2 cap=$3 settings=$4 schema=$5 prompt=$6 waited=0 prev=0 id
-  shift 6
-  if [ "$resume" = 1 ]; then id=(--resume "$sid"); prev=$LAST_TOTAL; else id=(--session-id "$sid"); fi
+# The prompt a timed-out session is resumed with, once, to end its step.
+WRAP_UP="Your time is up: the loop stopped your last turn. Start no new work. Stop anything you started that is still running (your earlier shells are gone, so find it by process id or port), make sure what you finished is saved where the work keeps it, and return your result now. For a step, that is status failed unless its completion criterion is met, with a reason saying what is done and what is left, so the next session can pick it up; if you were choosing the next step, return your choice."
+
+# claude_run <seconds> <claude args...>: one headless claude, its output in
+# out.json. Sets RC, 124 when it runs past <seconds> and is killed.
+claude_run() {
+  local limit=$1 waited=0
+  shift
   rm -f "$RUN/out.json"
-  echo "$sid $(calc "$prev + $cap")" >> "$RUN/cost"
   (cd "$AFK_WORKTREE" && if [ -n "$HUMAN_LC_SET" ]; then export LC_ALL=$HUMAN_LC_ALL; else unset LC_ALL; fi &&
-    AFK_RUN=$RUN CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 exec claude -p "$prompt" \
-    --output-format json --json-schema "$schema" --settings "$settings" "${DIRS[@]}" "${MCP[@]}" ${MODE[@]+"${MODE[@]}"} \
-    --max-budget-usd "$cap" "${id[@]}" "$@" < /dev/null > "$RUN/out.json" 2>> "$RUN/stderr") &
+    AFK_RUN=$RUN CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 exec claude "$@" < /dev/null > "$RUN/out.json" 2>> "$RUN/stderr") &
   CHILD=$!
   while kill -0 "$CHILD" 2>/dev/null; do
     sleep 10 & wait $!; waited=$((waited + 10))
-    if [ "$waited" -ge $((AFK_TIMEOUT_MIN * 60)) ]; then
-      kill -TERM -- "-$CHILD" 2>/dev/null; sleep 30; kill -KILL -- "-$CHILD" 2>/dev/null
+    if [ "$waited" -ge "$limit" ]; then
+      kill -TERM -- "-$CHILD" 2>/dev/null; sleep 30 & wait $!; kill -KILL -- "-$CHILD" 2>/dev/null
       wait "$CHILD" 2>/dev/null; CHILD=
-      log "session timed out after ${AFK_TIMEOUT_MIN}m"
-      RC=124; break
+      RC=124; return
     fi
   done
   # Whatever the session left running in its process group goes with it.
-  if [ -n "$CHILD" ]; then wait "$CHILD"; RC=$?; kill -TERM -- "-$CHILD" 2>/dev/null; CHILD=; fi
+  wait "$CHILD"; RC=$?; kill -TERM -- "-$CHILD" 2>/dev/null; CHILD=
+}
+
+# session <id> <resume 0|1> <cap> <settings> <schema> <prompt> [claude args...]
+# One headless session with a timeout, a budget cap and structured output. A
+# session that times out is resumed once to wrap up. Sets RC (124 if it timed
+# out unwrapped), OUT (the structured result as JSON) and TOTAL.
+session() {
+  local sid=$1 resume=$2 cap=$3 settings=$4 schema=$5 prompt=$6 prev=0 id
+  shift 6
+  if [ "$resume" = 1 ]; then id=(--resume "$sid"); prev=$LAST_TOTAL; else id=(--session-id "$sid"); fi
+  echo "$sid $(calc "$prev + $cap")" >> "$RUN/cost"
+  local args=(--output-format json --json-schema "$schema" --settings "$settings" "${DIRS[@]}" "${MCP[@]}" ${MODE[@]+"${MODE[@]}"}
+    --max-budget-usd "$cap")
+  claude_run $((AFK_TIMEOUT_MIN * 60)) -p "$prompt" "${args[@]}" "${id[@]}" "$@"
+  if [ "$RC" -eq 124 ]; then
+    log "session timed out after ${AFK_TIMEOUT_MIN}m; resuming it to wrap up"
+    claude_run 900 -p "$WRAP_UP" "${args[@]}" --resume "$sid" "$@"
+    [ "$RC" -ne 124 ] || log "wrap-up timed out after 15m"
+  fi
   TOTAL=$(jq -r '.total_cost_usd // empty' "$RUN/out.json" 2>/dev/null | tr -d '\r')
+  # No result: Claude Code also keeps the session's running total in its
+  # transcript, even when killed. The cap is the fallback if that's missing.
+  if ! isnum "$TOTAL"; then
+    [ "$RC" -ne 0 ] || RC=1
+    TOTAL=$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" -maxdepth 2 -name "$sid.jsonl" \
+      -exec jq -r 'select(.type == "cost-state") | .totalCostUSD' {} + 2>/dev/null | tail -n 1 | tr -d '\r')
+    ! isnum "$TOTAL" || log "no result; session cost \$$TOTAL, from its transcript"
+  fi
   if isnum "$TOTAL"; then
     SPENT=$(calc "$SPENT + $TOTAL - $prev")
   else
     log "session cost unknown; charged its cap \$$cap, an upper bound"
     TOTAL=$(calc "$prev + $cap"); SPENT=$(calc "$SPENT + $cap")
-    [ "$RC" -ne 0 ] || RC=1
   fi
   echo "$sid $TOTAL" >> "$RUN/cost"
   OUT=$(jq -c '.structured_output // {}' "$RUN/out.json" 2>/dev/null | tr -d '\r')
