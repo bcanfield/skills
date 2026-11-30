@@ -15,4 +15,4 @@ npx skills add bcanfield/skills
 
 ## Skills
 
-- [afk](skills/afk/SKILL.md): leave this repo's skill suite running unattended while you're away, parking what needs you, and come back to a brief.
+- [afk](skills/afk/SKILL.md): keep your work moving unattended while you're away, parking what needs you, and come back to a brief.
