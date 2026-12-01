@@ -1,26 +1,26 @@
 # Human oversight: design
 
-Working folder name: `human-oversight`. Skill name: **`review-packet`** (see Decisions settled with the user). On promotion the folder becomes `skills/review-packet/`.
+Skill: **`review-packet`**, drafted in `drafts/review-packet/` (see Decisions settled with the user). On promotion the folder becomes `skills/review-packet/`.
 
 This document works top-down, settling each level before designing the one below it:
 
 - **Level 0** states the problem and decides what kind of skill this is.
 - **Level 1** fixes the principles.
 - **Level 2** lays out the components, who runs each one, and how they connect.
-- **Level 3** was designed per component in `design/`, with `design/reconciliation.md` ruling on conflicts (R1–R16) and applying an independent review (R17–R32). Those files are historical: the **traceability table** at the end of this file, `SKILL.md` and `briefs/` supersede them.
+- **Level 3** was designed per component in `design/` beside this file (kept locally, untracked), with `design/reconciliation.md` ruling on conflicts (R1–R16) and applying an independent review (R17–R32). Those files are historical: the **traceability table** at the end of this file, `SKILL.md` and `briefs/` supersede them.
 
-`SKILL.md` and `briefs/` are the runnable result and carry no rationale. This file carries the reasoning and the evidence. **Calibration** lists every number and the finding it operationalises. The **traceability table** maps every concept in the runnable files to its finding, or to the backed concept it is glue for.
+`drafts/review-packet/SKILL.md` and its `briefs/` are the runnable result and carry no rationale. This file carries the reasoning and the evidence. **Calibration** lists every number and the finding it operationalises. The **traceability table** maps every concept in the runnable files to its finding, or to the backed concept it is glue for.
 
 ## Evidence
 
 ### Notes
 
-Both notes are in `docs/research/`. They are the only admissible evidence.
+Both notes sit beside this file in `docs/review-packet/`. They are the only admissible evidence.
 
 | Tag | Note | Caveat |
 |---|---|---|
-| **OV** | `human-oversight-of-ai-agents.md` (the problem) | Many 2025–2026 sources are preprints with small samples. |
-| **ST** | `human-oversight-strategies.md` (the solutions; §9 ranking, §10 rules) | Its §9 ranking and §10 rules are the author's judgement over graded evidence. |
+| **OV** | [`2026-12-01-human-oversight-of-ai-agents.md`](2026-12-01-human-oversight-of-ai-agents.md) (the problem) | Many 2025–2026 sources are preprints with small samples. |
+| **ST** | [`2026-12-01-human-oversight-strategies.md`](2026-12-01-human-oversight-strategies.md) (the solutions; §9 ranking, §10 rules) | Its §9 ranking and §10 rules are the author's judgement over graded evidence. |
 
 ### Strength tags
 
