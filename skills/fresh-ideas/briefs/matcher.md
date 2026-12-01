@@ -1,11 +1,11 @@
 # Brief: matcher
 
 Placeholders, filled at `SKILL.md` step 6:
-- `{typical}`: the name and `Mechanism:` line of each `typical-<k>.md` file (step 3), numbered T1–T5.
+- `{typical}`: each `typical-<k>.md` file (step 3) in full, numbered T1–T5.
 - `{clusters}`: each cluster's name and one-line mechanism from `pool.md` (step 5), numbered C1, C2, and so on.
 - `{folder}`: the working folder.
 
-The brief carries mechanisms only: not the generators' full text, the directions, or any scores.
+The brief carries the typical answers in full and the clusters as mechanisms only: not the generators' full text, the directions, or any scores.
 
 ---
 

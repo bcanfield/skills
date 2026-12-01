@@ -12,7 +12,7 @@ A **mechanism** is what the user does and why it matters, not the setting, theme
 
 **Two rules hold throughout:**
 
-- **The typical set stays sealed.** You write `directions.md` before the typical set is sampled, and no generator brief ever carries it. Why: the typical set works as a filter only if it was sampled independently. In a brief it would act either as examples, which tend to get copied, or as an avoid list, which can prime what it names.
+- **The typical set stays sealed.** You write `directions.md` before the typical set is sampled and `pool.md` before you open it, and no generator brief ever carries it. Why: the typical set works as a filter only if it was sampled independently. In a brief it would act either as examples, which tend to get copied, or as an avoid list, which can prime what it names.
 - **Each subagent starts with a fresh context window**, not a fork of this conversation, which would carry in the framing this process avoids.
 
 Create a working folder for the run, in the session's scratchpad if one exists. To dispatch with a brief in `briefs/`, send only the text below its `---` line, with each placeholder filled from the source its header names. If you cannot dispatch subagents, read [Without subagents](#without-subagents) before step 1: it changes steps 3, 4, 6 and 7. Copy this checklist into your reply and tick it off as you go:
@@ -46,12 +46,12 @@ Show the user the criteria compactly and ask what is missing or wrong, unless th
 **Directions.** List 8 distinct directions (approaches or regions of the solution space, not finished ideas), each with your rough estimate of the probability that a typical assistant would take it (a design bet, not a measurement). Then fill four slots:
 
 - **Low-probability A and B.** The two lowest-probability directions that also differ from each other.
-- **Remote analogy.** First, write 15 fields far from the problem's domain to `fields.txt`, one per line. Then draw two at random with `sort -R fields.txt | head -2`. Models choose "randomly" in predictable ways, and because the draw reads the file, it cannot run before the list exists. Without a shell, take the letter counts of the request's third and fourth words, modulo 15, plus 1; on a repeat, take the next field down. The first field gives this direction: *find where this field already solves the structure, and transfer its mechanism; the setting stays open.*
+- **Remote analogy.** Draw two fields from different groups in [`fields.txt`](fields.txt), the list beside this file, with `sort -R fields.txt | awk -F'\t' '!s[$1]++' | head -2 | cut -f2`. Models choose "randomly" in predictable ways. Redraw a field that belongs to the request's own domain. Without a shell, take the request's character count and its word count, each modulo the list's line count, plus 1; on a repeat or a shared group, take the next line in another group. Name each field in its direction and add nothing about it. The first field gives this direction: *find where this field already solves the structure, and transfer its mechanism; the setting stays open.*
 - **Grounded import.** The second field gives this direction: *start from a proven, conventional way of doing the function (your choice), and import one element from this field that changes how it works.*
 
 Write all of this to `directions.md`. Then dispatch 5 subagents in parallel, each with [`briefs/typical.md`](briefs/typical.md) and the user's request word for word; each writes `typical-<k>.md`.
 
-**Done when:** `directions.md` lists all 8 directions with a probability each and four one-sentence directions, one per slot; both fields came from the draw over `fields.txt`; no two of the four would naturally produce the same first idea; and five `typical-<k>.md` files exist.
+**Done when:** `directions.md` lists all 8 directions with a probability each and four one-sentence directions, one per slot; both fields came from the draw over `fields.txt` and appear by name only; no two of the four would naturally produce the same first idea; and five `typical-<k>.md` files exist.
 
 ## 4. Generate
 
@@ -82,7 +82,7 @@ The **typical candidate** is the typical answer whose mechanism the most sampler
 Dispatch a judge subagent with [`briefs/judge.md`](briefs/judge.md), giving it the adjacent and distinct candidates plus the typical candidate, in random order under random-letter labels. Then dispatch it again with the same labels in reverse order. If another model family is available (e.g. through a Codex plugin), run a third pass on it in a new random order. Why: LLM judges favour the first position, longer text, familiar ideas and their own style, and rate novelty poorly. So the judge rates usefulness only, and the unlabelled typical candidate is scored blind as the bar to clear.
 
 Scoring:
-- **Hard criteria.** A "no" in any pass rules the candidate out. An "unclear" keeps it in, flagged for the user.
+- **Hard criteria.** A "no" in two passes rules the candidate out. A single "no" or an "unclear" keeps it in, flagged for the user.
 - **Score.** The yes-count on soft criteria, averaged over the passes.
 - **Ties.** Fewer "unclear" answers wins.
 

@@ -1,0 +1,172 @@
+management	water resource management
+management	corporate sustainability
+management	corporate treasury
+management	biofuel production
+management	marketing
+management	hotel operations
+management	brownfield remediation
+business-finance	financial planning
+business-finance	credit analysis
+business-finance	compensation design
+business-finance	tax examination
+business-finance	collective bargaining
+business-finance	business continuity
+business-finance	accounting
+business-finance	cost estimating
+computing-math	telecommunications engineering
+computing-math	software testing
+computing-math	gis analysis
+computing-math	information security
+computing-math	blockchain engineering
+computing-math	software development
+computing-math	project management
+computing-math	biostatistics
+engineering	environmental remediation
+engineering	industrial robotics
+engineering	reactor physics
+engineering	architectural design
+engineering	mine engineering
+engineering	manufacturing engineering
+engineering	mechanical drafting
+engineering	machine design
+science	remote sensing
+science	econometrics
+science	environmental sampling
+science	wildlife biology
+science	neuropsychological assessment
+science	ethnography
+science	urban planning
+science	protein biochemistry
+social-service	health education
+social-service	psychotherapy
+social-service	probation supervision
+social-service	family therapy
+social-service	addiction counseling
+social-service	pastoral ministry
+social-service	career counseling
+social-service	vocational rehabilitation
+legal	litigation
+legal	title examination
+legal	mediation
+legal	adjudication
+education-library	adapted physical education
+education-library	museum conservation
+education-library	library cataloging
+education-library	special education
+education-library	early childhood education
+education-library	museum curation
+education-library	archival processing
+education-library	instructional design
+arts-media	industrial design
+arts-media	painting
+arts-media	camera operation
+arts-media	translation
+arts-media	broadcast programming
+arts-media	film directing
+arts-media	public relations
+arts-media	fiction writing
+healthcare	emergency medicine
+healthcare	cytology
+healthcare	nursing
+healthcare	pediatrics
+healthcare	anesthesiology
+healthcare	clinical laboratory testing
+healthcare	medical coding
+healthcare	naturopathy
+health-support	personal care
+health-support	dental assisting
+health-support	psychiatric care
+health-support	phlebotomy
+health-support	occupational therapy
+health-support	sterile processing
+health-support	medical assisting
+health-support	veterinary animal care
+protective	firefighting
+protective	corrections
+protective	loss prevention
+protective	security screening
+protective	security guarding
+protective	fire investigation
+protective	parking enforcement
+protective	police patrol
+food-service	table service
+food-service	line cooking
+food-service	bartending
+food-service	espresso making
+food-service	warewashing
+grounds-cleaning	pest control
+grounds-cleaning	pesticide application
+grounds-cleaning	janitorial cleaning
+grounds-cleaning	arboriculture
+grounds-cleaning	landscaping
+personal-service	hairstyling
+personal-service	casino dealing
+personal-service	film projection
+personal-service	cremation
+personal-service	funeral directing
+personal-service	childcare
+personal-service	sports betting
+personal-service	theatrical makeup
+sales	sales engineering
+sales	solar assessment
+sales	insurance sales
+sales	real estate sales
+sales	travel planning
+sales	securities trading
+sales	advertising sales
+sales	modeling
+office-admin	loan processing
+office-admin	teller operations
+office-admin	order entry
+office-admin	meter reading
+office-admin	actuarial computation
+office-admin	desktop publishing
+office-admin	personnel records
+office-admin	mailroom operations
+farming-forestry	silviculture
+farming-forestry	agricultural inspection
+farming-forestry	farm mechanization
+farming-forestry	produce grading
+farming-forestry	mechanized logging
+farming-forestry	animal breeding
+farming-forestry	horticulture
+farming-forestry	commercial fishing
+construction-extraction	sheet metal fabrication
+construction-extraction	blasting
+construction-extraction	asbestos abatement
+construction-extraction	plumbing
+construction-extraction	carpet installation
+construction-extraction	electrical wiring
+construction-extraction	wood floor refinishing
+construction-extraction	oil well drilling
+repair	manufactured home setting
+repair	aircraft maintenance
+repair	bicycle repair
+repair	railcar repair
+repair	vending machine repair
+repair	geothermal energy
+repair	machinery lubrication
+repair	heavy equipment repair
+production	decorative painting
+production	coil winding
+production	prepress
+production	quality inspection
+production	etching and engraving
+production	butchery
+production	machining
+production	wood sawing
+transport	dredging
+transport	aircraft inspection
+transport	small boat handling
+transport	railroad inspection
+transport	air traffic control
+transport	order picking
+transport	marine engineering
+transport	seamanship
+military	field artillery
+military	infantry tactics
+military	armored warfare
+military	command and control
+military	carrier launch and recovery
+military	airborne mission crew
+military	special operations

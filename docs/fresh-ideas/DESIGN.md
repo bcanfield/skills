@@ -115,7 +115,7 @@ The research describes three distinct failures. A process that fixes only the fi
 
 **Agents.** 12 subagent dispatches in a normal run: 13 with the other-model judge pass, and 2 more if a refill runs. Every dispatch starts with a fresh context, because a fork inherits the whole parent conversation and its priors (SUB §6, Claude Code docs) [V]. That some harnesses fork by default is this repository's convention (`CLAUDE.md`), not a finding in the notes.
 
-The samplers and the matcher are cheap: a single answer, or mechanism lines only.
+The samplers and the matcher are cheap: a single answer, or five short answers plus one mechanism line per cluster.
 
 **Two routes to originality.** The dual-pathway model (HC §6) [M, mostly one group's experiments] maps onto the structure. The mapping is [D]:
 
@@ -162,6 +162,8 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 
 **Design.** The samplers are dispatched only after `directions.md` is written. Sealing then holds by order rather than by discipline: if a sampler's reply leaks its answer, the directions are already fixed [D]. This was seen in test run 1, where two samplers returned their answer in the reply. They write in the generator format, so the most-named answer can go to the judge verbatim as the bar (step 6).
 
+The orchestrator writes `pool.md` before it opens the samples. It writes the cluster mechanisms the matcher grades, so seeing the references first would let it word clusters away from them: the same reason the matcher is a separate agent [D]. Two of four runs opened the samples before pooling; no effect on grades was shown.
+
 **Evidence.**
 
 - Independent samples of the same prompt pile up on a few modes, which is exactly what this step wants to measure (SUB §1.1, Artificial Hivemind, NoveltyBench) [S].
@@ -182,7 +184,9 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 - **Distinct briefs.** They give pools that overlap little (Meincke 2024, Fig. 4: the first 50 ideas of each strategy, GPT-4, one domain; the authors recommend combining strategies; intent-factored generation, Ahmed 2025; SUB §1.3) [M].
 - **Verbalized sampling.** It gives 1.6–2.1× the diversity on creative-writing answers (LLM §6) [M, one group]. Using it on *directions*, and trusting the model's probability estimates as a measure of typicality, are both [D]: Tian et al. measured confidence in *correctness*, not typicality.
 - **Proposing several directions first.** Anthropic's guidance is to propose several distinct directions before committing to one (WR §1) [V].
-- **Random draws.** Aligned models make poor random choices (West & Potts, LLM §2a) [M]. Both fields come from one `sort -R fields.txt | head -2` draw, so the two slots never share a field. The draw reads the list, so it cannot run before the list exists. Three test runs drew first and redrew, even after a wording fix, probably because the "write" and "draw" calls were issued in parallel [D]. `sort -R` gave 8 distinct pairs in 8 trials on macOS; an `awk` shuffle seeded with `$RANDOM` gave the same pair 8 times, so it was rejected.
+- **Random draws.** Aligned models make poor random choices (West & Potts, LLM §2a) [M]. Both fields come from one draw over `fields.txt`, so the two slots never share a field, and the draw takes them from different groups. The list ships with the skill: 172 practices in 23 groups, built from the O*NET occupation list by fixed rules (source, licence, procedure and the title-to-field mapping are in `2026-12-01-fields-build.md`). Until v4.5 the orchestrator wrote 15 fields per run, and four runs of one request gave about 36 distinct fields in 60 lines, with "beekeeping" first every time; the 8 fields actually drawn were all different, so no harm was shown, and the change mainly removes a step that needed three fixes and makes the list auditable [D]. A shipped list can contain the request's own domain, so such a field is redrawn. Everyone who uses the skill shares the one list, which is why it is long: at 172 fields a user has about a 23% chance of a repeated analogy field within 10 runs, against about 50% at 65.
+- **Fields by name only.** The orchestrator names the drawn field in the direction and adds nothing about it. In two of three runs it had added its own reading of the field ("slow growth that accumulates over years"), and those runs had fewer clusters unique to the field (29% and 40%, against 56%) [W, n=3, confounded with which fields were drawn]. The stronger reason is the skill's own: examples in a brief get copied.
+- **What makes a field useful.** Ideas unique to a field came from named techniques the model knows (Prince Rupert's drop, ikat, double cloth), so a field should be a practice with many of them, not a whole discipline or a single technique [D, from three runs]. Mechanisms still converged across fields: the two field generators shared 4–6 clusters per run. No list fixes that. `sort -R` gave 8 distinct pairs in 8 trials on macOS; an `awk` shuffle seeded with `$RANDOM` gave the same pair 8 times, so it was rejected.
 - **Analogy.** People rarely apply an analogue they have just read until they are explicitly told to. Transfer was high once hinted, and the analogue came from a semantically distant domain (a military story for a medical problem; Gick & Holyoak 1980 abstract, HC §2.6) [M]. So the brief does the hinting. Dunbar's lab observations found that distant analogies served explanation more often than discovery (HC §2.6) [W: observational, a few labs, cited from memory]. This slot is therefore a bet, and the validation plan tests it.
 - **Grounded import.** It follows the conventional-base-plus-atypical-element pattern (Uzzi 2013, HC §7) [M, correlational]. The *generator* chooses the base, so the orchestrator never names the typical answer in a brief. The matcher's "adjacent" grade means these ideas are not discarded as typical.
 
@@ -234,7 +238,7 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 **Evidence.**
 
 - This is still an LLM judgement. It is narrowed to comparing mechanisms against concrete references, which is a far easier task than rating "how novel" an idea is, and its reasoning is exposed to the user [D].
-- **Why a separate agent.** The narrowing comes from the task, so the orchestrator could run the same comparison. What it could not do is grade at arm's length: it chose the directions *as* low-probability and wrote the cluster mechanisms, so it would be grading its own pipeline's output, and the expected failure is a cluster from a "low-probability" direction graded distinct because of where it came from. This applies principle 4 (agents that did not generate) by analogy with self-preference (SUB §4.1, rule 9) [M]; that it applies to grading one's own clusters is [D]. The matcher sees mechanism lines only, so it costs one cheap dispatch. Ablation 3 tests it.
+- **Why a separate agent.** The narrowing comes from the task, so the orchestrator could run the same comparison. What it could not do is grade at arm's length: it chose the directions *as* low-probability and wrote the cluster mechanisms, so it would be grading its own pipeline's output, and the expected failure is a cluster from a "low-probability" direction graded distinct because of where it came from. This applies principle 4 (agents that did not generate) by analogy with self-preference (SUB §4.1, rule 9) [M]; that it applies to grading one's own clusters is [D]. The matcher sees the five typical answers in full and one mechanism line per cluster, so it costs one cheap dispatch. Until v4.5 it saw only each typical answer's `Mechanism:` line, an uncontrolled one-line summary: grades followed whichever incidental detail the sampler put there ("tap a key to water it", "worth screenshotting"), and the share graded distinct ran from 5 of 29 to 16 of 18 across four runs of one request [D, n=4]. The cost is asymmetry: a one-line cluster compared with a 100-word answer may match on passing features, so more clusters could be graded typical. Ablation 3 tests it.
 - **The bar is the most-named typical answer, verbatim.** v3 took the bar from clusters graded typical. Generators are built to avoid typical answers, so that set is usually empty or unrepresentative. In test run 1, the bar was a generator idea, while the answer 3 of 5 samplers gave was never judged. The bar now comes from the samplers' own text. That keeps the orchestrator's wording, and its interest in a weak bar, out of the comparison [D].
 - **Mechanism means action, not medium.** In test run 1 the matcher graded 18 of 23 clusters distinct, separating them by medium (heat spreads, water flows). One definition, "what the user does and why it matters, not the setting or medium", is now shared by pooling, matching and the analogy direction. The analogy generator in that run had also copied its field's setting into all 12 ideas [D, n=1].
 - Keeping adjacent ideas follows the Uzzi pattern (HC §7) [M, correlational: high-impact papers pair conventional and atypical combinations; it does not show the pattern causes impact].
@@ -244,6 +248,8 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 **Job.** Score usefulness without favouring the typical, the first position, the longer text, the familiar, or the judge's own style.
 
 **Design.** As in `SKILL.md` step 7 and `briefs/judge.md`. The other-model-family judge runs as its own third pass, so the model effect is not confounded with the order effect.
+
+A hard criterion rules a candidate out only on a "no" from two passes; a single "no" is flagged for the user, as an "unclear" is [D]. Soft scores are averaged over the passes, so one pass should not decide a hard verdict alone, least of all the optional one. Across four runs, 10 of 11 eliminations came from the Codex pass alone, including the typical candidate twice. The cost: the two same-model passes agreed on 82–93% of verdicts, so they are close to one vote, and the other model family can no longer veto alone. With only two passes the rule is unanimity.
 
 **Evidence.**
 
@@ -306,7 +312,7 @@ Two choices are design inferences [D]:
 
 - **The underlying distribution.** Every generator is still the aligned model. A base model would be more diverse but isn't available here (LLM §6).
 - **Breadth of the typical set.** Five samples from one model underestimate how wide the typical answer really is.
-- **Claude judging Claude.** This remains true unless another model family is used. Blinding, length control, the unclear verdict and the checklist reduce self-preference but do not remove it.
+- **Claude judging Claude.** This remains true unless another model family is used. Blinding, length control, the unclear verdict and the checklist reduce self-preference but do not remove it. Since v4.5 another family's pass cannot rule a candidate out alone, so hard verdicts rest on the same-model passes.
 - **Absolute novelty.** Novelty is measured relative to the typical set and a web search, not to the world.
 - **Mechanism judgements.** Clustering and matching are still LLM judgements about mechanisms. Their reasoning is shown to the user so it can be checked.
 - **A new typical.** If many people run this exact process, its outputs could become a new shared typical. Doshi & Hauser found AI help homogenises groups of writers (LLM §3) [S]; extending that to this process, and the claim that the random draws partly protect against it, are [D].
@@ -436,4 +442,20 @@ Keep only the parts that earn their cost.
     - ties at 3.00 (runs 2 and 5): watching, since sharper criteria should break them;
     - known-idea demotion dropping a 4.00 idea: the idea is still shown, with its prior art;
     - generators borrowing the drawn field's setting (runs 1, 4 and 5): mechanisms still differ.
+- **v4.5: after four runs of one mod-concept request** (2026-12-01; three on v4.4, one on an earlier copy with different request wording). Mechanics held in all four. Proposed fixes were audited one by one against the raw run files.
+  - **Changes:**
+    1. **A hard "no" needs two passes** (step 7). 10 of 11 eliminations came from the Codex pass alone.
+    2. **The matcher sees the typical answers in full** (`briefs/matcher.md`). Untested check: re-match one run's pool with both versions of the brief.
+    3. **`pool.md` is written before the typical samples are opened** (sealed-set rule).
+    4. **`fields.txt` ships with the skill**, built from the O*NET occupation list (`2026-12-01-fields-build.md`), with a draw across groups, a redraw for a field in the request's own domain, and fields passed to generators by name only. The no-shell fallback now indexes by the request's character and word counts, so it can reach the whole list.
+  - **Open, no fix adopted:** no non-typical idea outscored the typical candidate in the three v4.4 runs (ties in two). The soft criteria restated the request's bullets, which the typical answer mentions by construction; in one run "optional play" got yes for the typical candidate and no for all 18 others. Candidate fix, waiting for a second occurrence: step 2's done-check requires each soft criterion to be one "some plausible ideas would pass and some would fail".
+  - **Rejected:**
+    - *A refine step that revises shortlisted ideas against failed soft criteria and re-judges.* Every revised idea would reach the maximum, and the typical candidate would get one blind attempt against two informed ones (see step 7, rejected).
+    - *A floor of 5 soft criteria.* The run with 5 still tied at the cut-off; the coarse run had a dead criterion, not too few.
+    - *Drawing the low-probability slots at random from the four lowest directions.* The four lowest are as stock as the two lowest, and it trades atypicality for variety across reruns.
+    - *Naming the samplers' model.* Harness-specific, and confounded in the evidence.
+  - **Watch:**
+    - low-probability slots repeating across runs of one request (music score in 3 of 3);
+    - sampler model varying with the user's routing (Sonnet in two runs, Opus in two);
+    - the share of clusters graded typical, now that the matcher reads full answers.
 - **Audits (T3-Writing).** Dry-run on a naming request. Briefs are sent from below `---`; second random field drawn from the same list without repeats; candidates copied as whole entries, preferring in-range ones; a written-up typical candidate when no cluster is typical, disclosed to the user; same judge labels across passes; "Without subagents" covers matching; the shortlist is a fixed top 5.

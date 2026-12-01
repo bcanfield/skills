@@ -12,7 +12,7 @@ The brief carries these placeholders and nothing more: not which candidate is ty
 
 Judge each candidate on its own, using only what its text says about how it works. Wording, polish and length are not evidence.
 
-**Criteria** (a "no" on a hard criterion rules the candidate out):
+**Criteria** (a "no" on a hard criterion can rule the candidate out):
 {criteria}
 
 **Candidates:**
