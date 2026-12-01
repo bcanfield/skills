@@ -1,10 +1,10 @@
 ---
-name: synthetic-creativity
+name: fresh-ideas
 description: Generate a shortlist of ideas that are measurably outside the typical answer and still useful, using separate subagents to sample the typical answer, generate, and judge.
 disable-model-invocation: true
 ---
 
-# Synthetic creativity
+# Fresh ideas
 
 Your natural answer to an open-ended request is the **typical** answer, and other models give nearly the same one. Telling yourself to be creative barely moves it; changing what each generator works from moves it a lot. The output is a shortlist, and the user makes the pick.
 

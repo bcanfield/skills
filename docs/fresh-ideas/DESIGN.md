@@ -1,4 +1,4 @@
-# Synthetic creativity: design
+# Fresh ideas: design
 
 `SKILL.md` carries the steps; this file carries the reasoning and the evidence, from the problem (Level 0) through principles and architecture to each phase (Level 3).
 
@@ -6,7 +6,7 @@
 
 ### Notes
 
-All notes are in this folder (`docs/synthetic-creativity/`), next to this file:
+All notes are in this folder (`docs/fresh-ideas/`), next to this file:
 
 | Tag | Note | Caveat |
 |---|---|---|
