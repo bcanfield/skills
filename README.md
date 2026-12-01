@@ -12,7 +12,9 @@ npx skills add bcanfield/skills
 | --------- | -------- |
 | `skills/` | Ready-to-use skills |
 | `drafts/` | Skills in progress |
+| `docs/<skill-name>/` | Each skill's design notes and dated research |
 
 ## Skills
 
-- [afk](skills/afk/SKILL.md): leave this repo's skill suite running unattended while you're away, parking what needs you, and come back to a brief.
+- [afk](skills/afk/SKILL.md): keep your work moving unattended while you're away, parking what needs you, and come back to a brief.
+- [fresh-ideas](skills/fresh-ideas/SKILL.md): get a shortlist of ideas that are measurably outside the typical answer and still useful, using separate subagents to sample, generate and judge.

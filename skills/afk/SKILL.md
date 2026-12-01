@@ -1,46 +1,84 @@
 ---
 name: afk
-description: Leave this repo's skill suite running unattended while you're away, parking what needs you, and come back to a brief.
+description: Keep your work moving unattended while you're away, parking what needs you, and come back to a brief.
 disable-model-invocation: true
 ---
 
 # AFK
 
-The human is about to go AFK. You set up a **run**: an unattended loop of **passes**, each driving the repo's skill **suite** one **step**, in a fresh context, inside a budget and a deadline. Whatever needs the human is **parked**: set aside with a question while the rest goes on. The human comes back to a **brief**: decision-ready, linking down to the work.
+You keep the human's work moving while they're away. Set up a **run**: unattended **passes**, chained inside a budget and a deadline, each advancing the work's **process** by one **step**. Whatever needs the human is **parked**: the smallest blocked piece is set aside with a question while everything it doesn't block goes on. They come back to a **brief** and judge the work by its behaviour in a couple of minutes.
 
-The suite owns what to build, how, its state, review and landing; the run owns pace, spend, checkpoints, parks and the brief. Where the suite has a mechanism, point at it. Kickoff is live: the human stays until launch.
+The process is whatever already defines the work: skills, prompts, a plan, a tracker. The process owns what to build, how, and how the work **lands** for review. The human always owns **acceptance**: taking landed work into their real work.
 
-If an `afk/*` worktree holding `.afk/run.md` exists in this repo, read `resume.md` in this skill's directory first.
+The run works on its own isolated **copy** of the work, so the human's stays untouched. Its **state** lives outside the work, where every pass can read it. If a previous run's state exists, settle it first (**Existing run**).
 
 ## Kickoff
 
-1. **Suite.** Read the suite's entry skill (a router or bootstrap) and the skills it names, on disk. Record as pointers (a path and section): the next unit (the largest piece the suite runs in one session, such as a ticket or a whole plan; where the suite has both a per-ticket and a whole-spec runner, pick one and record why), the step skill, the landing skill, the retro skill if it has one, the park channel with any marker it requires, and the done signal per unit and overall. A suite setup that never ran is the human's to run now; with no suite, stop. Done when every pointer has a path, and the next-unit and done pointers read durable evidence (commits, closed issues, the PR) that holds before the human merges: never state the suite deletes when it finishes, nor an issue that closes only on merge.
-2. **Worktree and preflight.** Create branch `afk/<slug>` in its own worktree, copy in the gitignored files the suite needs, and add `.afk/` to `$(git rev-parse --git-common-dir)/info/exclude`; everything from here runs there. Check: the tree is clean; an empty commit read with `git log -1 --format='%an <%ae> %G? %GS'` shows the human's configured identity with `G` when signing is on, else `N` or `U` (an identity git guessed, such as a hostname email, fails), then is reset away; the suite's tracker CLI is authenticated; `git push -u origin afk/<slug>` works, or landing will stay local. Tell the human once that guardrails are their own settings and branch protection is the hard guarantee. Done when every check passes or the human accepts the failure.
-3. **Front gate.** Run the suite's planning front with the human now, committing what it writes. Alternatively the human opts in to **self-answering**: the run takes the human's side of the suite's asks, within the limits step.md's Rulings sets. Done when the next-unit pointer, completed with the paths the front gate wrote, finds approved work, or the human has opted in and stated the goal.
-4. **Terms**, asked one at a time: the budget, in the harness's spend unit, and the deadline (always asked, never defaulted); a ping command taking the message as `$1`, written to `.afk/ping` and run as `sh .afk/ping "<message>"` until the human confirms the text arrived; **checkpoints**, stops that always park; topics whose **one-way doors** (step.md defines them) park; landing, a PR into a named base left unmerged or the pushed branch. Done when each has an answer.
-5. **Gate sweep.** Read the step and landing skills end to end, everything they tell the agent to run, and whatever the harness injects at session start (a bootstrap skill). List every place the text asks, confirms, waits, offers a menu or needs an input, and give each the first disposition that fits: answered at the front gate (point at the artifact, such as a spec's confirmed decisions); a declared preference (the answer in the suite's own terms); the suite's own rule for deciding alone; self-answered, with the opt-in; or park. These are asks too, with set dispositions:
-   - a menu: the option matching the landing, never a merge into the base; with no exact match (a push with no PR), the matching option's step taken alone;
-   - a step that creates a branch: the run's branch;
-   - scratch the suite puts outside the repo: under `.afk/`;
-   - a missing input (a spec path, a session log for a retro): assigned in the dispatch prompt.
-   Where the suite uses "parked" for something of its own, name it, so passes keep the two apart. Write `.afk/run.md`: the goal, this skill's directory, the worktree's absolute path, the pointers, the terms, the dispositions, and empty `## Parked`, `## Answered`, `## Steps` and `## Decisions`. Read it back to the human, leading with what will still park. Done when every ask has a disposition and the human confirms.
-6. **Host.** Read `harnesses/<harness>.md` in this skill's directory if it exists; otherwise map each property from the harness's docs and `--help`, marking each mapping untested. The properties:
-   - passes run one after another with nobody typing, each reading `loop.md` afresh: a self-scheduler, or a host that reruns passes from outside, sleeping until the time in `.afk/next` and stopping once `.afk/ended` exists;
-   - each step gets a fresh context, not a copy of the pass's conversation: a subagent, or a fresh process of the harness's CLI;
-   - a wait that holds a turn open until background work reports;
-   - a spend cap and a deadline watchdog outside the agent's judgement (with no cap in the harness, the wrapper enforces one from usage), the host's process-group pid in `.afk/pid`, and each exit's spend appended to `.afk/exits`;
-   - blocked actions denied, never prompted, while commit, push and `sh .afk/ping` work from the worktree under the host's sandbox;
-   - keep-awake, and an exit ping however the run ends, with its spend and the brief's path.
-   Write each mechanism into `run.md`. Done when each property has a mechanism, or a gap the human accepts.
-7. **Tracer run.** Launch the real host with a budget of a dollar or two and this prompt: "Tracer pass of an afk run. Run `sh .afk/ping 'afk tracer'`. If `.afk/tracer` is absent, create it, make an empty commit and reset it away, run `git push --dry-run`, and schedule the next pass a minute ahead; otherwise write `tracer` to `.afk/ended` and schedule nothing." After each try, delete `.afk/tracer`, `.afk/ended`, `.afk/next`, `.afk/exits` and `.afk/sessions`. Done when the human confirms two `afk tracer` pings and the exit ping arrived, and the commit and dry-run push worked; otherwise fix the host and repeat.
-8. **Launch.** Write the loop prompt where the host reads it: "One pass of the afk run: read `<skill dir>/loop.md`, then `<worktree>/.afk/run.md`." Launch with the run's budget and deadline. Done when the start ping arrives. Give the controls, and say it is safe to leave.
+The human stays until launch, so close every gap with them now rather than in a park later. Put each term to them in plain words.
 
-## Controls
+- **Process.** Find what a **unit** is (the largest piece the process carries through on its own, such as a ticket or plan), what advances a unit's next step, what lands the work, and the **done-signal** for a unit and for the whole goal. A done-signal reads durable evidence that already holds before acceptance and survives the process's own cleanup.
+- **Front gate.** Run the process's planning with the human (with none, plan together) until approved work exists. Or the human states the goal and opts in to **self-answering**: the run takes their side of the process's questions, within **Rulings**.
+- **Terms**, each asked, none assumed: budget; deadline; a **ping** that reaches the human; where they'll review from; **checkpoints**, process stages that always park; **parked topics**, where every decision parks, even the **one-way doors** the run would otherwise decide and list; and the landing form they review before acceptance. Tell them that only enforcement outside the agent guarantees acceptance stays theirs.
+- **Identity.** Whatever the run records or posts carries the human's own configured identity, signed if they sign.
+- **Ask sweep.** An unattended step stalls or fails at any unanswered **ask**: a place it asks, confirms, waits, offers a menu or needs an input.
+  - Find every ask by reading whatever drives a step and landing end to end, with everything it runs and anything a fresh context loads.
+  - Answer each from the first source that fits (the front gate, a stated preference, the process's own rule, self-answering, the copy and landing), or mark it park.
+- **Read back.** Record all of this in the state and read it back to the human, leading with what will still park, until they confirm.
+- **Host.** Nobody will be there to restart, rein in or stop the run, so find how this environment provides each of these, or have the human accept the gap:
+  - passes chain with nobody present;
+  - a step can start in a fresh context window;
+  - a spend cap and the deadline are enforced outside the agent's judgement, over everything the run starts, with spend recorded where a crash can't lose it;
+  - anything not pre-allowed is denied rather than prompted, while the run's writes, landing and ping still work;
+  - whatever runs it stays up for the whole run;
+  - the human can stop the run from where they'll be, and the stop reaches everything it started;
+  - an exit ping fires however the run ends.
+- **Tracer.** On a tiny budget, run the real thing in miniature: two chained passes, each dispatching a throwaway step under **Step** that touches everything a real step will (the process's tools, a recorded change, a dry-run landing, work it must wait on), plus the pings. Repeat until both passes are **settled**, the change carries the human's identity, and the human confirms the pings arrived. Then clear its traces.
+- **Launch** with the real budget and deadline, each pass reading **Pass** below. When the start ping arrives, tell the human how to read the brief, answer, change a term, stop and resume, and that it is safe to leave.
 
-Paths are in the run's worktree.
+## Pass
 
-- Status: `.afk/brief.md`, rewritten every pass.
-- Answer a park where its ping says, with a reply starting `answer:`.
-- Change a setting: edit `.afk/run.md`; every pass rereads it.
-- Stop: `touch .afk/stop`; the step in flight settles, then the run writes the brief and ends. Hard stop: kill the host's process group in `.afk/pid`, once `resume.md`'s live check passes; the exit ping still fires.
-- Resume after a stop, a crash or the cap: run `/afk` again; `resume.md` takes it from there.
+You only choose, dispatch, record and brief: every piece of work goes to a step, whatever else this session has loaded.
+
+- **End** if the human stopped the run or the deadline has passed.
+- **Answers.** The run may post as the human, so only a reply beginning `answer:` under a park's question is theirs. Each answer unparks its unit.
+- **Finish** when the overall done-signal holds, landing is evidenced, and the process's review, if it has one, has run after landing.
+- **Choose** the next open unit, landing after all the others. Park it instead, written as **Asks** says, at a checkpoint, at an ask marked park, or after three dispatches that brought no new recorded change and no new done-signal (stuck).
+- **Dispatch** the unit to a fresh context window, not a fork of this conversation, and wait for its result. Its prompt: read **Step** in this skill and the state, then advance the unit the way the process says, with its answers.
+- **Record** the step's report, rewrite the brief, and set the next pass: soon while units are open, slower while only parks remain, never past the deadline.
+
+At the end, write the final brief, record how it ended (done, parked, stopped), ping that with a link to the brief, and set nothing further.
+
+## Step
+
+These rules bind everything you delegate.
+
+- **Settled.** Report only once everything you started has reported or stopped: the next step starts on whatever you leave. The one exception is a long job a later unit needs: leave it and report how to check it.
+- **Asks.** Use the answer the run recorded for each ask, and apply any answer in your prompt. Park any ask without one, every checkpoint, every decision on a parked topic, and whatever only the human may do (spending money, creating an account). A park for a secret names where the human should put it, outside the reply. Write each park's question where the process asks the human, else where the human can reply from where they review (the state, linked from the brief, if nothing else fits). End it "reply starting `answer:`" and ping one line saying exactly where to answer.
+- **Rulings.** A **ruling** is a decision you make in the human's place. Make one wherever the process lets you decide. With self-answering on, make one anywhere except checkpoints, parked topics and acceptance, even where a process rule says to ask. Record what you decided, why, and the cost if wrong, so the human can reverse it cheaply.
+- **One-way doors** are decisions that cost more to undo later than to redo the work since. Decide, keep going, and list them, so the human sees them before more is built on top. Park instead when it is on a parked topic, or when discarding the copy wouldn't undo it: deleting data the copy doesn't hold, touching secrets, acting outside the copy.
+- **Evidence** shows the behaviour, by using the work the way a person would, and links what the human can open from where they review, pinned to the exact version. Say what you could not run.
+- **Landing** stops at the form the terms name.
+- **Before cleanup.** When a cleanup the process prescribes would delete its own records, first copy what the brief needs into the state.
+- **Presented.** What the process would show the human to choose from (a review's ideas, deferred findings) goes in your result, applied nowhere: the choice is theirs.
+
+End with your status (done, parked or failed) and why, then your share of each section of **The brief**, in its form.
+
+## The brief
+
+One line per item, links rather than pastes.
+
+- First: the one thing to do next.
+- What landed, with its evidence.
+- One-way doors, each with what has been built on it since.
+- Parked, each linked to where to answer.
+- Rulings: the process's decision log, if any, and the run's own.
+- Presented items.
+- Run: steps, time, spend, anything still running and how to check it.
+
+## Existing run
+
+A previous run is **live** while it can still start a pass. Before stopping one, check that what you found is really that run, not just what its record points at.
+
+- **Live:** start a second run only at the human's request, on work the first can't reach.
+- **Ended done:** start fresh on a new copy, asking whether to build on the previous run's landing if the human hasn't accepted it yet.
+- **Ended otherwise, or crashed:** offer to resume. Keep its parks and answers, clear its stop, ask a new deadline, and confirm the budget left: the budget less recorded spend and less what the host logged for anything that died before recording. Rerun the tracer if the host changed. If declined, start fresh and leave the old copy to the human.
