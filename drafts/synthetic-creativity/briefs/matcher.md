@@ -1,7 +1,7 @@
 # Brief: matcher
 
 Placeholders, filled at `SKILL.md` step 6:
-- `{typical}`: the contents of all five `typical-<k>.md` files (step 3), numbered T1–T5.
+- `{typical}`: the name and `Mechanism:` line of each `typical-<k>.md` file (step 3), numbered T1–T5.
 - `{clusters}`: each cluster's name and one-line mechanism from `pool.md` (step 5), numbered C1, C2, and so on.
 - `{folder}`: the working folder.
 
@@ -9,7 +9,7 @@ The brief carries mechanisms only: not the generators' full text, the directions
 
 ---
 
-A mechanism is how something works, not what it is called or how it is described.
+A mechanism is what the user does and why it matters, not the setting, theme or medium it happens in. If swapping a cluster's setting or medium would turn it into a reference answer, it shares that reference's mechanism.
 
 **Reference answers:**
 {typical}

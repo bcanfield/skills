@@ -95,8 +95,8 @@ The research describes three distinct failures. A process that fixes only the fi
  2 FRAME (orchestrator)          criteria · function · structure · context
      │                           criteria confirmed by the user
      ├────────────────────────────────┐
- 3 DIRECTIONS (orchestrator)          3′ TYPICAL SET (5 fresh samplers,
-   8 with probabilities → 4 slots        bare request, 1 answer each, sealed)
+ 3 DIRECTIONS (orchestrator) ──────► 3′ TYPICAL SET (5 fresh samplers, dispatched
+   8 with probabilities → 4 slots        after directions.md; bare request, 1 answer each)
      │                                │
  4 GENERATE (4 fresh agents,          │
    one direction each, numbered       │
@@ -160,6 +160,8 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 
 **Job.** Sample the typical answer independently.
 
+**Design.** The samplers are dispatched only after `directions.md` is written. Sealing then holds by order rather than by discipline: if a sampler's reply leaks its answer, the directions are already fixed [D]. This was seen in test run 1, where two samplers returned their answer in the reply. They write in the generator format, so the most-named answer can go to the judge verbatim as the bar (step 6).
+
 **Evidence.**
 
 - Independent samples of the same prompt pile up on a few modes, which is exactly what this step wants to measure (SUB §1.1, Artificial Hivemind, NoveltyBench) [S].
@@ -220,7 +222,7 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 **Evidence.**
 
 - **Deduplication.** Most raw ideas are near-duplicates, so deduplicate before judging (SUB rule 8) [S].
-- **Original text, verbatim.** It keeps the orchestrator out of the funnel (SUB rule 14) [V]; length is already equal from step 4. The whole entry is copied, because for a naming request the name sits in the entry's heading; preferring in-range entries is the only length control left once pooling cannot trim [D].
+- **Original text, verbatim.** It keeps the orchestrator out of the funnel (SUB rule 14) [V]; length is already equal from step 4. The name, mechanism and description are copied, because for a naming request the name sits in the heading. The "Meets requirements" lines are left out because they are the generator's own claims, and in test run 1 the judges quoted them as evidence (v4). Preferring in-range entries is the only length control left once pooling cannot trim [D].
 - **`pool.md` with member lists.** It makes "every idea is in exactly one cluster" checkable, and the rule that no two clusters share a mechanism stops the agent padding the count to 6 to skip the refill [D; writing-for-agents on completion criteria].
 
 **Limitation.** Clustering is an LLM judgement made without embeddings. If an embedding tool is available, use it.
@@ -233,7 +235,8 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 
 - This is still an LLM judgement. It is narrowed to comparing mechanisms against concrete references, which is a far easier task than rating "how novel" an idea is, and its reasoning is exposed to the user [D].
 - **Why a separate agent.** The narrowing comes from the task, so the orchestrator could run the same comparison. What it could not do is grade at arm's length: it chose the directions *as* low-probability and wrote the cluster mechanisms, so it would be grading its own pipeline's output, and the expected failure is a cluster from a "low-probability" direction graded distinct because of where it came from. This applies principle 4 (agents that did not generate) by analogy with self-preference (SUB §4.1, rule 9) [M]; that it applies to grading one's own clusters is [D]. The matcher sees mechanism lines only, so it costs one cheap dispatch. Ablation 3 tests it.
-- **No typical cluster.** Low-probability directions often yield none, which would leave step 7 without a bar. The orchestrator then writes the most-named typical answer up as the typical candidate and discloses that it did. This is the one place its wording reaches the judge, and it has an interest in a weak bar, so the disclosure lets the user discount the comparison [D].
+- **The bar is the most-named typical answer, verbatim.** v3 took the bar from clusters graded typical. Generators are built to avoid typical answers, so that set is usually empty or unrepresentative. In test run 1, the bar was a generator idea, while the answer 3 of 5 samplers gave was never judged. The bar now comes from the samplers' own text. That keeps the orchestrator's wording, and its interest in a weak bar, out of the comparison [D].
+- **Mechanism means action, not medium.** In test run 1 the matcher graded 18 of 23 clusters distinct, separating them by medium (heat spreads, water flows). One definition, "what the user does and why it matters, not the setting or medium", is now shared by pooling, matching and the analogy direction. The analogy generator in that run had also copied its field's setting into all 12 ideas [D, n=1].
 - Keeping adjacent ideas follows the Uzzi pattern (HC §7) [M, correlational: high-impact papers pair conventional and atypical combinations; it does not show the pattern causes impact].
 
 ### 7. Judge
@@ -375,4 +378,17 @@ Keep only the parts that earn their cost.
 - **Audits (T2-Writing).** Pooling writes `pool.md` with member lists; done-when lines made exhaustive (steps 3, 5, 7, 8); a pointer to "Without subagents" added to the opening; step 7's *why* moved beside the dispatch it explains.
 - **Audits (T3-Evidence).** Twenty load-bearing claims checked against primary sources. Meincke's example-seeding result downgraded to [W]; the sealing rule's reason now rests on examples being copied. Verbosity and self-preference downgraded to [M]. Ward's abstract-framing claim re-sourced to Ward, Patterson & Sifonis 2004. Si's human reranking attributed to one person; the human baseline for novelty agreement added; the judge-bias evidence dated to 2023–2024 models.
 - **Audits (T3-Trim).** Removal simulated for every step, brief and field; none removed. Cut: the generator's "keep going" line (the 12-idea quota already forces depth) and the typical sampler's separate-calls *why* (the brief and done-when force it). The matcher's justification restated: not anchoring, but the orchestrator grading its own directions. `DESIGN.md`: pure "As in `SKILL.md`" pointers, the level overview, principle 7 and the role table removed.
+- **v4: after test run 1.** The request was a base-building game concept; the artifacts are in the session scratchpad under `test-run-1/`. The minimal fixes, one per root cause, not one per symptom:
+  1. **Directions before sampling.** `directions.md` is written before the samplers are dispatched, so sealing holds by order. Fixes the leaked typical answers.
+  2. **The bar is the most-named typical answer, verbatim.** Samplers write in the generator format. This deletes the orchestrator-written fallback bar. Fixes a bar that wasn't the typical answer.
+  3. **One definition of mechanism:** "what the user does and why it matters, not the setting". Fixes the lenient matcher, the setting-copying analogy generator and loose clustering.
+  4. **Judges see candidates without the "Meets requirements" lines,** and each soft criterion must be one some plausible ideas would fail. Fixes the non-discriminating judging: 1 "no" in about 460 verdicts, and two of three soft criteria near-constant.
+
+  **Deferred until a second run shows the need:**
+  - a decision-depth criterion;
+  - score tiers;
+  - stricter length enforcement;
+  - prior-art demotion;
+  - saving filled briefs;
+  - polish.
 - **Audits (T3-Writing).** Dry-run on a naming request. Briefs are sent from below `---`; second random field drawn from the same list without repeats; candidates copied as whole entries, preferring in-range ones; a written-up typical candidate when no cluster is typical, disclosed to the user; same judge labels across passes; "Without subagents" covers matching; the shortlist is a fixed top 5.

@@ -18,13 +18,13 @@ The brief carries these placeholders and nothing more: no original wording, soft
 **Hard requirements (every idea meets these):**
 {hard_criteria}
 
-Write a numbered list of ideas inside your direction. Before each new idea, look at the ones above it, then write one that works by a **mechanism** none of them uses: a different way of doing the job, not a rewording or a change in detail. Include ideas that look odd or weak if they meet the hard requirements; a later stage does the selecting. Stop at 12 ideas, or earlier if two attempts in a row only restate a mechanism already listed (saturation).
+Write a numbered list of ideas inside your direction. Before each new idea, look at the ones above it, then write one that works by a **mechanism** none of them uses. A mechanism is what the user does and why it matters, so a rewording, a change in detail or a new setting is not a new one. Include ideas that look odd or weak if they meet the hard requirements; a later stage does the selecting. Stop at 12 ideas, or earlier if two attempts in a row only restate a mechanism already listed (saturation).
 
-Write to `{folder}/gen-{n}.md` in this format, keeping each idea's description plus "Meets requirements" lines to 80–120 words. If you stopped early, end the file with `Saturated after <count> ideas.` Then reply "done".
+Write to `{folder}/gen-{n}.md` in this format, keeping each idea's description to 80–120 words. If you stopped early, end the file with `Saturated after <count> ideas.` Then reply "done".
 
 ```
 ## <number>. <short name>
-Mechanism: <one line: how it works>
+Mechanism: <one line: what the user does and why it matters>
 <the idea, described concretely>
 Meets requirements: <one line per hard requirement: how the idea meets it>
 ```

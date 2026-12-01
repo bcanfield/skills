@@ -8,9 +8,11 @@ disable-model-invocation: true
 
 Your natural answer to an open-ended request is the **typical** answer, and other models give nearly the same one. Telling yourself to be creative barely moves it; changing what each generator works from moves it a lot. The output is a shortlist, and the user makes the pick.
 
+A **mechanism** is what the user does and why it matters, not the setting, theme or medium it happens in: swap the setting and the mechanism stays the same. Pooling, matching and the directions all compare ideas by mechanism.
+
 **Two rules hold throughout:**
 
-- **The typical set stays sealed.** It goes to the matcher at step 6, and you open it then too. Generator briefs never carry it. Why: it filters only if sampled independently, and in a brief it would act as examples, which tend to get copied, or as an avoid list, which can prime what it names.
+- **The typical set stays sealed.** You write `directions.md` before the typical set is sampled, and no generator brief ever carries it. Why: the typical set works as a filter only if it was sampled independently. In a brief it would act either as examples, which tend to get copied, or as an avoid list, which can prime what it names.
 - **Each subagent starts with a fresh context window**, not a fork of this conversation, which would carry in the framing this process avoids.
 
 Create a working folder for the run, in the session's scratchpad if one exists. To dispatch with a brief in `briefs/`, send only the text below its `---` line, with each placeholder filled from the source its header names. If you cannot dispatch subagents, read [Without subagents](#without-subagents) before step 1: it changes steps 3, 4, 6 and 7. Copy this checklist into your reply and tick it off as you go:
@@ -37,19 +39,19 @@ Write `frame.md` with four parts:
 
 Show the user the criteria compactly and ask what is missing or wrong, unless they asked you to run unattended.
 
-**Done when:** each criterion can be answered yes or no for a single idea, at least 2 are soft, the function contains no category noun, and the user has confirmed the criteria or asked you to run unattended.
+**Done when:** each criterion can be answered yes or no for a single idea, at least 2 are soft, each soft criterion is one that some plausible ideas would fail, the function contains no category noun, and the user has confirmed the criteria or asked you to run unattended.
 
 ## 3. Directions and typical set
-
-**Typical set.** While you work on the directions, dispatch 5 subagents in parallel, each with [`briefs/typical.md`](briefs/typical.md) and the user's request word for word. Each writes `typical-<k>.md`.
 
 **Directions.** List 8 distinct directions (approaches or regions of the solution space, not finished ideas), each with your rough estimate of the probability that a typical assistant would take it (a design bet, not a measurement). Then fill four slots:
 
 - **Low-probability A and B.** The two lowest-probability directions that also differ from each other.
-- **Remote analogy.** List 15 fields far from the problem's domain and pick one at random with a shell, e.g. `echo $((RANDOM % 15 + 1))`, because models choose "randomly" in predictable ways. Without a shell, take the letter count of the request's third word modulo 15, plus 1. The direction is: *find where this field already solves the structure, and transfer how it solves it.*
+- **Remote analogy.** List 15 fields far from the problem's domain and pick one at random with a shell, e.g. `echo $((RANDOM % 15 + 1))`, because models choose "randomly" in predictable ways. Without a shell, take the letter count of the request's third word modulo 15, plus 1. The direction is: *find where this field already solves the structure, and transfer its mechanism; the setting stays open.*
 - **Grounded import.** Draw a second field from the same list (without a shell, use the fourth word); if it repeats the first, take the next field down. The direction is: *start from a proven, conventional way of doing the function (your choice), and import one element from this field that changes how it works.*
 
-**Done when:** all 8 directions are listed with a probability each; you have four one-sentence directions, one per slot; both fields came from a random draw over a list of 15 written before drawing; no two of the four would naturally produce the same first idea; and five `typical-<k>.md` files exist.
+Write all of this to `directions.md`. Then dispatch 5 subagents in parallel, each with [`briefs/typical.md`](briefs/typical.md) and the user's request word for word; each writes `typical-<k>.md`.
+
+**Done when:** `directions.md` lists all 8 directions with a probability each and four one-sentence directions, one per slot; both fields came from a random draw over a list of 15 written before drawing; no two of the four would naturally produce the same first idea; and five `typical-<k>.md` files exist.
 
 ## 4. Generate
 
@@ -59,8 +61,8 @@ Dispatch four subagents in parallel, one per direction, each with [`briefs/gener
 
 ## 5. Pool
 
-1. Group every generator file's ideas into clusters by **mechanism** (how the idea works, not how it is worded). Write `pool.md` with, for each cluster, a name, a one-line mechanism, and its members as `gen-<n>.<number>`.
-2. For each cluster, pick its strongest idea against `frame.md`'s criteria, preferring ideas within 80–120 words, and copy its whole entry (name, mechanism, description, "Meets requirements" lines) verbatim into `pool.md`, minus its number, as the cluster's candidate. Never rewrite, trim or expand it: the generators wrote to equal length, so your wording never reaches the judge.
+1. Group every generator file's ideas into clusters by **mechanism**. Write `pool.md` with, for each cluster, a name, a one-line mechanism, and its members as `gen-<n>.<number>`.
+2. For each cluster, pick its strongest idea against `frame.md`'s criteria, preferring ideas within 80–120 words, and copy its name, mechanism and description verbatim into `pool.md` as the cluster's candidate. Leave out its number and its "Meets requirements" lines: those are the generator's own claims, and the judge rates the idea, not the pitch. Never rewrite, trim or expand the candidate. The generators wrote to equal length, so your wording never reaches the judge.
 3. If fewer than 6 clusters exist, run step 4 once more for the two lowest-probability unused directions from your list of 8, as generators 5 and 6, then pool again. Stop after this one refill.
 
 **Done when:** every idea in every `gen-<n>.md` is listed under exactly one cluster in `pool.md`; no two clusters share a mechanism (splitting one mechanism to reach 6 clusters only dodges the refill); every cluster has a candidate copied verbatim from a generator file; and there are at least 6 clusters or the one refill has run.
@@ -69,9 +71,11 @@ Dispatch four subagents in parallel, one per direction, each with [`briefs/gener
 
 Dispatch one subagent with [`briefs/matcher.md`](briefs/matcher.md). It grades each cluster **typical**, **adjacent** or **distinct** against the closest typical answer. Why a subagent: you picked the directions to be atypical and wrote the cluster mechanisms, so grading them yourself would be grading your own work.
 
-Typical clusters drop off the shortlist; the strongest of their candidates becomes the **typical candidate**. If no cluster is typical, write the typical answer most clusters named as closest into the generator format yourself, at 80–120 words and as strongly as you can, and tell the user at step 8 that you wrote it. Adjacent clusters stay: high-impact work often pairs a conventional base with an atypical element.
+Typical clusters drop off the shortlist. Adjacent clusters stay, because high-impact work often pairs a conventional base with an atypical element.
 
-**Done when:** every cluster has a grade and a closest typical answer, and the typical candidate is chosen.
+The **typical candidate** is the typical answer whose mechanism the most samplers gave; on a tie, take the lowest `<k>`. Copy its `typical-<k>.md` verbatim. It is the bar every other candidate has to clear.
+
+**Done when:** every cluster has a grade and a closest typical answer, and the typical candidate has been copied from a `typical-<k>.md` file.
 
 ## 7. Judge
 
@@ -104,6 +108,6 @@ Scoring:
 
 Run steps 1–8 in one context with these changes, telling the user what each costs:
 
-1. **Typical set.** Write your 5 most natural answers before step 3. They will anchor your directions, so the grades are less reliable.
+1. **Typical set.** Write your 5 most natural answers, in the generator format, right after `directions.md`. They will anchor your generation, so the grades are less reliable.
 2. **Generation.** Work through the four directions one after another, each as its own numbered list.
 3. **Matching and judging.** You grade and judge your own ideas. Still grade every cluster against the typical set, and answer every criterion for every candidate, in both orders.
