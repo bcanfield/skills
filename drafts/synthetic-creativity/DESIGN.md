@@ -391,4 +391,16 @@ Keep only the parts that earn their cost.
   - prior-art demotion;
   - saving filled briefs;
   - polish.
+- **v4.1: after test run 2** (same request, artifacts in `test-run-2/`).
+  - **The v4 fixes held:**
+    - the bar was the most-named typical answer (3 of 5);
+    - 13 of 27 clusters were graded adjacent, against roughly none before;
+    - scores spread from 0.67 to 3.00;
+    - one soft criterion stayed near-constant, down from two.
+  - **No idea failed a hard criterion.** That is expected: generators receive the hard criteria as constraints.
+  - **The one change:** the remote-analogy slot now writes the 15 fields to `directions.md` *before* the draw. Both runs drew first and redrew, which makes this a skill defect rather than a lapse.
+  - **Watching:**
+    - judge-pass disagreement, with pass 2 at 10 "no" answers against 1 for pass 1, and the Codex pass lenient on criterion 5;
+    - close prior art in the top idea in both runs;
+    - ties at the shortlist cut-off.
 - **Audits (T3-Writing).** Dry-run on a naming request. Briefs are sent from below `---`; second random field drawn from the same list without repeats; candidates copied as whole entries, preferring in-range ones; a written-up typical candidate when no cluster is typical, disclosed to the user; same judge labels across passes; "Without subagents" covers matching; the shortlist is a fixed top 5.
