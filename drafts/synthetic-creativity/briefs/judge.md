@@ -2,7 +2,7 @@
 
 Placeholders, filled at `SKILL.md` step 7:
 - `{criteria}`: all the criteria from `frame.md` (step 2), tagged hard or soft.
-- `{candidates}`: the candidate text from `pool.md` (step 5) of every adjacent and distinct cluster plus the typical candidate (step 6), all in the same name, mechanism and description format with no "Meets requirements" lines, each under its random-letter label (the same in every pass), in this pass's order.
+- `{candidates}`: the candidate text from `pool.md` (step 5) of every adjacent and distinct cluster plus the typical candidate (step 6), all in the same name, mechanism and description format, each under its random-letter label (the same in every pass), in this pass's order.
 - `{folder}`: the working folder.
 - `{pass}`: 1 first order, 2 reversed, 3 other model.
 

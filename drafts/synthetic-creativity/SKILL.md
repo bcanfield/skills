@@ -46,12 +46,12 @@ Show the user the criteria compactly and ask what is missing or wrong, unless th
 **Directions.** List 8 distinct directions (approaches or regions of the solution space, not finished ideas), each with your rough estimate of the probability that a typical assistant would take it (a design bet, not a measurement). Then fill four slots:
 
 - **Low-probability A and B.** The two lowest-probability directions that also differ from each other.
-- **Remote analogy.** Write 15 fields far from the problem's domain to `directions.md`, then pick one at random with a shell, e.g. `echo $((RANDOM % 15 + 1))`, because models choose "randomly" in predictable ways. Without a shell, take the letter count of the request's third word modulo 15, plus 1. The direction is: *find where this field already solves the structure, and transfer its mechanism; the setting stays open.*
-- **Grounded import.** Draw a second field from the same list (without a shell, use the fourth word); if it repeats the first, take the next field down. The direction is: *start from a proven, conventional way of doing the function (your choice), and import one element from this field that changes how it works.*
+- **Remote analogy.** First, write 15 fields far from the problem's domain to `fields.txt`, one per line. Then draw two at random with `sort -R fields.txt | head -2`. Models choose "randomly" in predictable ways, and because the draw reads the file, it cannot run before the list exists. Without a shell, take the letter counts of the request's third and fourth words, modulo 15, plus 1; on a repeat, take the next field down. The first field gives this direction: *find where this field already solves the structure, and transfer its mechanism; the setting stays open.*
+- **Grounded import.** The second field gives this direction: *start from a proven, conventional way of doing the function (your choice), and import one element from this field that changes how it works.*
 
 Write all of this to `directions.md`. Then dispatch 5 subagents in parallel, each with [`briefs/typical.md`](briefs/typical.md) and the user's request word for word; each writes `typical-<k>.md`.
 
-**Done when:** `directions.md` lists all 8 directions with a probability each and four one-sentence directions, one per slot; both fields came from a random draw over a list of 15 written before drawing; no two of the four would naturally produce the same first idea; and five `typical-<k>.md` files exist.
+**Done when:** `directions.md` lists all 8 directions with a probability each and four one-sentence directions, one per slot; both fields came from the draw over `fields.txt`; no two of the four would naturally produce the same first idea; and five `typical-<k>.md` files exist.
 
 ## 4. Generate
 
@@ -62,7 +62,7 @@ Dispatch four subagents in parallel, one per direction, each with [`briefs/gener
 ## 5. Pool
 
 1. Group every generator file's ideas into clusters by **mechanism**. Write `pool.md` with, for each cluster, a name, a one-line mechanism, and its members as `gen-<n>.<number>`.
-2. For each cluster, pick its strongest idea against `frame.md`'s criteria, preferring ideas within 80–120 words, and copy its name, mechanism and description verbatim into `pool.md` as the cluster's candidate. Leave out its number and its "Meets requirements" lines: those are the generator's own claims, and the judge rates the idea, not the pitch. Never rewrite, trim or expand the candidate. The generators wrote to equal length, so your wording never reaches the judge.
+2. For each cluster, pick its strongest idea against `frame.md`'s criteria, preferring ideas within 80–120 words, and copy its name, mechanism and description verbatim into `pool.md` as the cluster's candidate, leaving out its number. Never rewrite, trim or expand the candidate. The generators wrote to equal length, so your wording never reaches the judge.
 3. If fewer than 6 clusters exist, run step 4 once more for the two lowest-probability unused directions from your list of 8, as generators 5 and 6, then pool again. Stop after this one refill.
 
 **Done when:** every idea in every `gen-<n>.md` is listed under exactly one cluster in `pool.md`; no two clusters share a mechanism (splitting one mechanism to reach 6 clusters only dodges the refill); every cluster has a candidate copied verbatim from a generator file; and there are at least 6 clusters or the one refill has run.
@@ -91,7 +91,7 @@ Scoring:
 ## 8. Present
 
 1. **Shortlist.** Take the 5 highest-scoring non-typical candidates that passed the hard criteria, or all of them if fewer.
-2. **Search.** If you have web search, find the closest existing products, papers or practices for each, with links. Show what you found rather than declaring an idea new.
+2. **Search.** If you have web search, find the closest existing products, papers or practices for each, with links. Show what you found rather than declaring an idea new. If the search finds an existing product with the same mechanism, mark the idea **known**, move it to the one-line list, and promote the next candidate.
 3. **Write up each idea** with these fields:
    - **Idea:** stated plainly, with its mechanism and its grade (adjacent or distinct)
    - **Departs from:** the closest typical answer, and what this idea does differently

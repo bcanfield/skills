@@ -182,7 +182,7 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 - **Distinct briefs.** They give pools that overlap little (Meincke 2024, Fig. 4: the first 50 ideas of each strategy, GPT-4, one domain; the authors recommend combining strategies; intent-factored generation, Ahmed 2025; SUB §1.3) [M].
 - **Verbalized sampling.** It gives 1.6–2.1× the diversity on creative-writing answers (LLM §6) [M, one group]. Using it on *directions*, and trusting the model's probability estimates as a measure of typicality, are both [D]: Tian et al. measured confidence in *correctness*, not typicality.
 - **Proposing several directions first.** Anthropic's guidance is to propose several distinct directions before committing to one (WR §1) [V].
-- **Random draws.** Aligned models make poor random choices (West & Potts, LLM §2a) [M]. Both fields come from one list, and a repeat moves to the next field, so the two slots never share a field [D].
+- **Random draws.** Aligned models make poor random choices (West & Potts, LLM §2a) [M]. Both fields come from one `sort -R fields.txt | head -2` draw, so the two slots never share a field. The draw reads the list, so it cannot run before the list exists. Three test runs drew first and redrew, even after a wording fix, probably because the "write" and "draw" calls were issued in parallel [D]. `sort -R` gave 8 distinct pairs in 8 trials on macOS; an `awk` shuffle seeded with `$RANDOM` gave the same pair 8 times, so it was rejected.
 - **Analogy.** People rarely apply an analogue they have just read until they are explicitly told to. Transfer was high once hinted, and the analogue came from a semantically distant domain (a military story for a medical problem; Gick & Holyoak 1980 abstract, HC §2.6) [M]. So the brief does the hinting. Dunbar's lab observations found that distant analogies served explanation more often than discovery (HC §2.6) [W: observational, a few labs, cited from memory]. This slot is therefore a bet, and the validation plan tests it.
 - **Grounded import.** It follows the conventional-base-plus-atypical-element pattern (Uzzi 2013, HC §7) [M, correlational]. The *generator* chooses the base, so the orchestrator never names the typical answer in a brief. The matcher's "adjacent" grade means these ideas are not discarded as typical.
 
@@ -222,7 +222,7 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 **Evidence.**
 
 - **Deduplication.** Most raw ideas are near-duplicates, so deduplicate before judging (SUB rule 8) [S].
-- **Original text, verbatim.** It keeps the orchestrator out of the funnel (SUB rule 14) [V]; length is already equal from step 4. The name, mechanism and description are copied, because for a naming request the name sits in the heading. The "Meets requirements" lines are left out because they are the generator's own claims, and in test run 1 the judges quoted them as evidence (v4). Preferring in-range entries is the only length control left once pooling cannot trim [D].
+- **Original text, verbatim.** It keeps the orchestrator out of the funnel (SUB rule 14) [V]; length is already equal from step 4. The name, mechanism and description are copied, because for a naming request the name sits in the heading. Generators no longer write "Meets requirements" lines (v4.2). Instead the description itself must let each hard requirement be checked, so the judge's evidence is concrete design detail rather than the generator's own claims. Preferring in-range entries is the only length control left once pooling cannot trim [D].
 - **`pool.md` with member lists.** It makes "every idea is in exactly one cluster" checkable, and the rule that no two clusters share a mechanism stops the agent padding the count to 6 to skip the refill [D; writing-for-agents on completion criteria].
 
 **Limitation.** Clustering is an LLM judgement made without embeddings. If an embedding tool is available, use it.
@@ -403,4 +403,13 @@ Keep only the parts that earn their cost.
     - judge-pass disagreement, with pass 2 at 10 "no" answers against 1 for pass 1, and the Codex pass lenient on criterion 5;
     - close prior art in the top idea in both runs;
     - ties at the shortlist cut-off.
+- **v4.2: after test run 3** (same request, artifacts in `test-run-3/`).
+  - **What held:** the typical set was unanimous (5 of 5 samplers gave Tidewrack), every shortlisted idea beat the bar, and hard criteria ruled out 2 ideas.
+  - **Changes:**
+    1. **The draw reads `fields.txt`** (`sort -R … | head -2`). This replaces the separate draws and the repeat rule, after 3 of 3 runs drew before the list existed.
+    2. **No more "Meets requirements" lines.** Generators instead describe each idea so every hard requirement can be checked from the description. This replaces v4's stripping step. In run 3 the Codex judge marked session length "unclear" for almost every idea, because no description stated one.
+    3. **Step 8 demotes known ideas.** An idea whose search turns up an existing product with the same mechanism is marked known and moved to the one-line list. Each of the 3 runs had a near-identical existing game in the top 5: Let the Cat In, Flathates, Counterpoint.
+  - **Still watching:**
+    - patterned disagreement between Opus and Codex passes (Opus mostly unclear on criteria 5–6, Codex on criterion 2);
+    - the recurring "one dominant layout" risk, which is domain-specific and already caught by step 2's soft criteria.
 - **Audits (T3-Writing).** Dry-run on a naming request. Briefs are sent from below `---`; second random field drawn from the same list without repeats; candidates copied as whole entries, preferring in-range ones; a written-up typical candidate when no cluster is typical, disclosed to the user; same judge labels across passes; "Without subagents" covers matching; the shortlist is a fixed top 5.
