@@ -1,23 +1,16 @@
 # Synthetic creativity: design
 
-This document works top-down, settling each level before designing the one below it:
-
-- **Level 0** states the problem.
-- **Level 1** fixes the principles.
-- **Level 2** lays out the phases and who runs each one.
-- **Level 3** designs each phase in detail.
-
-`SKILL.md` is the runnable result. It carries the steps; this file carries the reasoning and the evidence.
+`SKILL.md` carries the steps; this file carries the reasoning and the evidence, from the problem (Level 0) through principles and architecture to each phase (Level 3).
 
 ## Evidence
 
 ### Notes
 
-All notes are in `docs/research/`:
+All notes are in `docs/research/` at the repository root (`skills/docs/research/`), not inside this draft folder:
 
 | Tag | Note | Caveat |
 |---|---|---|
-| **HC** | `human-creativity.md` | Mostly checked at abstract level; about 8 classic sources were cited from memory. |
+| **HC** | `human-creativity.md` | Mostly checked at abstract level. Eight classic references (including Gentner 1983, Hayes 1989, Dunbar 1997), the Stein 1953 quotation and two study details were cited from memory. |
 | **LLM** | `llm-creativity-limits.md` | — |
 | **SUB** | `subagents-for-ideation.md` | — |
 | **WR** | `writing-for-llms.md` | — |
@@ -40,11 +33,11 @@ The research describes three distinct failures. A process that fixes only the fi
 
 | # | Failure | Evidence |
 |---|---|---|
-| A | **Generation collapses to the mode.** An aligned model's answers to an open prompt fall into a few typical clusters. Different models land on the *same* clusters. Telling the model to "be creative" has only a small effect (AUT variability 0.459 → 0.503, against 0.738 for humans). Changing the input does far more. | LLM §1–3, §6 [S] |
-| B | **Selection re-imports the mode.** Reward models and annotators favour typical text. LLM judges favour the first position, longer text, low-perplexity (familiar) text, and their own outputs. Their agreement with experts on novelty is near chance. An LLM asked to pick "the best" idea tends to pull back toward the typical. | LLM §2b, §3; SUB §4; WR §12 [S] |
+| A | **Generation collapses to the mode.** An aligned model's answers to an open prompt fall into a few typical clusters. Different models land on the *same* clusters. Telling the model to "be creative" has only a small effect (AUT variability 0.459 → 0.503, against 0.738 for humans). Changing the input does far more. | LLM §1–3, §6. [S] for the collapse within and across models; [M] for the input lever (LLM §6, SUB §1.3) |
+| B | **Selection re-imports the mode.** Reward models and annotators favour typical text. LLM judges favour the first position, longer text, low-perplexity (familiar) text, and their own outputs. Their agreement with experts on novelty is near chance. An LLM asked to pick "the best" idea tends to pull back toward the typical. | LLM §2b, §3; SUB §4; WR §12. [S] for position bias and for near-chance novelty agreement; [M] for length and self-preference bias (see step 7); [M] for the low-perplexity preference (one study, Wataoka); [M] for annotators favouring typical text (one group's 2025 preprint, LLM §2b); [D] that selection therefore pulls toward the typical |
 | C | **Judged novelty ≠ realised value.** Ideas rated as more novel lost that advantage once they were carried out. | LLM §4 (Si et al. 2025) [M, one study] |
 
-**Why a process can work at all.** The suppressed range is still latent in the model, and changing what the model is conditioned on can reach it (LLM §6–7). This is also why the opening line of the user's original draft, "you are incapable", is false. The skill states the real mechanism instead.
+**Why a process can work at all.** The suppressed range is still latent in the model, and changing what the model is conditioned on can reach it (LLM §6–7) [M].
 
 **Objective.** The goal is a shortlist for a human, not "the creative answer". Each shortlisted idea:
 
@@ -52,7 +45,7 @@ The research describes three distinct failures. A process that fixes only the fi
 2. passes usefulness criteria that were fixed and confirmed before any idea existed;
 3. comes with the typical answer it departs from, the nearest existing work, its main risk, and the cheapest test.
 
-**Non-goals.** The process cannot do these (LLM §6–7; SUB §4.4):
+**Non-goals.** The process cannot do these (LLM §6–7; SUB §4.4, rule 12):
 
 - restore the base model's distribution;
 - certify that an idea is new to the world;
@@ -68,35 +61,27 @@ The research describes three distinct failures. A process that fixes only the fi
    - an explicitly assigned source domain;
    - a request for a distribution.
 
-   Exhortation has a small effect. Caps and emphasis are vendor-discouraged. Threats and tips had no effect in a controlled test, though on knowledge benchmarks rather than creativity.
-   [S] LLM §1, §6; SUB §1; [M] WR §3, §5.
+   Exhortation has a small effect. Caps and emphasis are vendor-discouraged. Threats and tips had no significant effect in a controlled test, though on knowledge benchmarks rather than creativity.
+   [S] SUB rule 1 for varying the input; [M] for the individual levers (directions and briefs, SUB §1.3; verbalized sampling, one group, LLM §6; abstract framing and assigned analogies are human findings, HC §2.4, §2.6); [M] for exhortation's small effect (Wenger & Kenett, LLM §3, §6; NoveltyBench's "be unique" prompt, SUB §1.2); [V] WR §3 for caps; [M] WR §3 for tips and threats.
 2. **Sample "typical" independently, and keep it out of generation.** Several fresh agents answering the bare request give a real sample of the typical, because models share it. That sample must not reach generators, for three reasons:
-   - example ideas *lower* diversity (Meincke 2024, SUB §1.3);
-   - people told not to copy an example still copy it (Jansson & Smith, HC §5);
-   - naming a forbidden default shifts the model to an adjacent default (Anthropic, WR §1).
+   - examples get copied: generation mimics demonstrations' style (WR §8, rule 9 [S]), and people shown an example design reproduce its features (Jansson & Smith, HC §5; the abstract confirms fixation, but the "even when told not to" detail could not be checked against it);
+   - seeding with example ideas made pools slightly *less* diverse (Meincke 2024, SUB §1.3: mean cosine similarity 0.403 against 0.377 for the base prompt; GPT-4 only, one domain, no significance test) [W];
+   - telling a model to avoid a default shifts it to a different fixed default rather than producing variety (Anthropic, WR §1), and naming a forbidden item can prime it (WR §5).
 
-   [M] for each finding; [D] for the combination.
+   [V] for the Anthropic guidance and [M] for negation priming (WR rule 5); the independence argument (the typical set filters only if sampled apart from the generators) is [D] and carries most of the weight.
 3. **Generate wide, then filter separately.**
    - Generation and evaluation are separable phases (HC §2, §3.2 [S]).
    - Filtering during generation lowers recall (WR §1, rule 16 [V]).
-   - HC §4.4 shows that *blocking obvious answers* helps people, which is consistent with keeping generators on non-obvious directions rather than with filtering inside generation.
+   - Beaty & Silvia (HC §4.4) argue that executive strategies such as *blocking obvious answers* let people reach original ideas sooner. That is their reading of a correlational finding; treating it as support for non-obvious directions over filtering inside generation is [D].
 4. **Judge usefulness against criteria fixed in advance, with agents that did not generate. Keep novelty out of the judge.**
    - Fixing the criteria first means they cannot bend toward the ideas.
    - Yes/no checklists improve agreement with humans.
    - The judge works blind, with order swapped and length controlled.
    - Novelty comes from a separate matcher's comparison against the typical set, plus a search. LLM novelty ratings are near chance and biased toward the familiar.
 
-   [S] for the biases; [M] for checklists; [D] for splitting novelty from judging.
-5. **The human makes the final pick, and every idea ships with a test.** [S] SUB §4; [M] LLM §4.
-6. **Spend agents only where they buy a different input or an independent view.** Parallel agents given the same brief buy duplicates. SUB rule 16 says to start with one agent and add more only when the space can be partitioned. Directions are a partition, but no study shows that 4 agents beat 1 agent working through 4 directions at equal tokens. That is the first ablation to run. [M] SUB §1, §6; [V] for cost (about 15×).
-7. **Write the procedure plainly.**
-   - One job per step, each with a checkable completion criterion.
-   - Positive targets, and a *why* for each non-obvious rule.
-   - Calm wording.
-   - Visible counts.
-   - No idea-examples in any brief.
-
-   [M]/[V] WR rules 2, 5–7, 9, 17.
+   [S] for position bias (SUB §4.1; WR §12); [M] for verbosity, self-preference and familiarity bias (step 7); [S] for near-chance novelty ratings (SUB §4.4); [M] for checklists (WR §14); [D] for splitting novelty from judging.
+5. **The human makes the final pick, and every idea ships with a test.** [S] SUB §4, rule 12; [M] LLM §4.
+6. **Spend agents only where they buy a different input or an independent view.** Parallel agents given the same brief buy duplicates. SUB rule 16 says to start with one agent and add more only when the space can be partitioned. Directions are a partition, but no study shows that 4 agents beat 1 agent working through 4 directions at equal tokens. That is the first ablation to run. [S] SUB rule 1 for duplicates; [V] SUB rule 16 for one-agent-first and for cost (about 15×); [W] SUB rule 17 for the missing ablation, which is an absence of evidence.
 
 ---
 
@@ -119,7 +104,7 @@ The research describes three distinct failures. A process that fixes only the fi
      │                                │
  5 POOL (orchestrator)                │
    cluster by mechanism; candidate =  │
-   best original text, 80–120 words   │
+   best original idea, verbatim       │
      │                                │
  6 MATCH (fresh matcher) ◄────────────┘  typical / adjacent / distinct + reasons
      │
@@ -128,24 +113,14 @@ The research describes three distinct failures. A process that fixes only the fi
  8 PRESENT (orchestrator)        search the top ideas → shortlist + one-line list of the rest
 ```
 
-**Agents.** About 11–12 small subagents in total:
-
-| Role | Count |
-|---|---|
-| Typical-set samplers | 5 |
-| Generators | 4 |
-| Matcher | 1 |
-| Judge | 1, run in 2 passes |
-| Judge on another model family | optional |
+**Agents.** 12 subagent dispatches in a normal run: 13 with the other-model judge pass, and 2 more if a refill runs. Every dispatch starts with a fresh context, because a fork inherits the whole parent conversation and its priors (SUB §6, Claude Code docs) [V]. That some harnesses fork by default is this repository's convention (`CLAUDE.md`), not a finding in the notes.
 
 The samplers and the matcher are cheap: a single answer, or mechanism lines only.
 
-**Two routes to originality.** The dual-pathway model (HC §6) maps onto the structure:
+**Two routes to originality.** The dual-pathway model (HC §6) [M, mostly one group's experiments] maps onto the structure. The mapping is [D]:
 
 - *Flexibility* is the breadth across generators.
 - *Persistence* is the depth within each generator's list.
-
-**Single-context fallback.** The fallback in SKILL.md gives up the independence of the typical set and of the judging, and it tells the user so. It does not pretend that sealing still holds.
 
 ---
 
@@ -155,33 +130,22 @@ The samplers and the matcher are cheap: a single answer, or mechanism lines only
 
 **Job.** Decide whether new options are worth about 15× the token cost [V, SUB §6].
 
-**Design.**
+**Design.** As in `SKILL.md` step 1. The skill is user-invoked, so the gate mainly catches cases where it was invoked on the wrong task.
 
-- Name one concrete loss from getting only the typical answer.
-- If no loss can be named, answer directly. This covers facts, conventions, and requests for the standard approach.
-- The skill is user-invoked, so this mainly catches cases where it was invoked on the wrong task.
-
-**Evidence.** Typical answers are often individually good: LLM §3 [M], where AI-assisted stories rated better individually. This is indirect support for "typical is often right", so it is tagged [D].
+**Evidence.** AI-assisted stories were rated better individually (Doshi & Hauser, LLM §3) [S, with Padmakumar & He and Anderson et al. on the homogenising side]. Reading that as "the typical answer is often right" is indirect, so the gate's premise is [D].
 
 ### 2. Frame
 
 **Job.** Turn the request into material that generators and judges can use without the request's category noun.
 
-**Design.** The orchestrator writes four things:
-
-- **Criteria.** 4–7 yes/no criteria, each tagged hard or soft, with at least 2 soft so scores can separate the candidates.
-- **Function.** The job without the category noun.
-- **Structure.** The relations that make the problem hard.
-- **Context.** The user's stated audience, tone and constraints, copied word for word.
-
-The user then confirms the criteria, unless they asked for an unattended run.
+**Design.** As in `SKILL.md` step 2. At least 2 criteria are soft so that scores can separate the candidates [D].
 
 **Evidence.**
 
 | Claim | Source | Strength |
 |---|---|---|
 | Creativity is novelty plus usefulness | HC §1 | [S] |
-| Abstract framing beats a category label for originality | Ward 1994, HC §2.4 | [M] (human; abstract-level) |
+| A category label anchors ideas on its typical exemplar; abstract framing gives more novel ones | Ward 1994, HC §2.4, for the anchoring; Ward, Patterson & Sifonis 2004 (*Creativity Research Journal* 16(1), doi:10.1207/s15326934crj1601_1; not in the notes, abstract checked by T3-Evidence) for abstract instructions ("environmental conditions and general survival needs" rather than "specific Earth animals") producing more novel creations | [M] (human; two papers from one group, abstract-level). That a category noun anchors LLM generators the same way is [D]; validation condition 4 tests it |
 | Analogy maps relational structure | HC §2.6 | [M] (Gentner cited from memory) |
 | Yes/no checklists raise judge–human agreement from 46.4% to 52.2% | WR §14 | [M] |
 
@@ -196,15 +160,10 @@ The user then confirms the criteria, unless they asked for an unattended run.
 
 **Job.** Sample the typical answer independently.
 
-**Design.**
-
-- 5 fresh samplers each receive only the request, word for word, and give the one answer they would most naturally give.
-- Their output is sealed until the matching step.
-
 **Evidence.**
 
 - Independent samples of the same prompt pile up on a few modes, which is exactly what this step wants to measure (SUB §1.1, Artificial Hivemind, NoveltyBench) [S].
-- Cross-model similarity of 71–82% makes one model's typical answers a reasonable proxy for "what an assistant would say" (LLM §3) [S].
+- Different models' responses are 71–82% similar (LLM §3) [S]. That this makes one model's typical answers a reasonable proxy for "what an assistant would say" is [D].
 
 **Rejected.**
 
@@ -216,21 +175,13 @@ The user then confirms the criteria, unless they asked for an unattended run.
 
 **Job.** Choose four genuinely different inputs for the generators.
 
-**Design.**
-
-1. List 8 directions, each with an estimated probability that a typical assistant would take it.
-2. Fill four slots:
-   - **Two low-probability directions** that differ from each other.
-   - **One remote analogy.** The field comes from a random draw, and the generator is explicitly told to transfer how that field solves the problem's structure.
-   - **One grounded import.** The generator picks a proven way of doing the function as its base and imports one element from a randomly drawn distant field.
-
 **Evidence.**
 
-- **Distinct briefs.** They give pools that overlap little (Meincke 2024; intent-factored generation, Ahmed 2025; SUB §1.3) [M].
-- **Verbalized sampling.** It gives 1.6–2.1× the diversity on answers (LLM §6) [M, one group]. Using it on *directions*, and trusting the model's probability estimates as a measure of typicality, are both [D]: Tian et al. measured confidence in *correctness*, not typicality.
+- **Distinct briefs.** They give pools that overlap little (Meincke 2024, Fig. 4: the first 50 ideas of each strategy, GPT-4, one domain; the authors recommend combining strategies; intent-factored generation, Ahmed 2025; SUB §1.3) [M].
+- **Verbalized sampling.** It gives 1.6–2.1× the diversity on creative-writing answers (LLM §6) [M, one group]. Using it on *directions*, and trusting the model's probability estimates as a measure of typicality, are both [D]: Tian et al. measured confidence in *correctness*, not typicality.
 - **Proposing several directions first.** Anthropic's guidance is to propose several distinct directions before committing to one (WR §1) [V].
-- **Random draws.** Aligned models make poor random choices (West & Potts, LLM §2a) [M].
-- **Analogy.** People rarely apply an analogue they have just read until they are explicitly told to. Transfer was high once hinted (Gick & Holyoak, HC §2.6) [M]. So the brief does the hinting. Dunbar's lab observations found that distant analogies served explanation more often than discovery. This slot is therefore a bet, and the validation plan tests it.
+- **Random draws.** Aligned models make poor random choices (West & Potts, LLM §2a) [M]. Both fields come from one list, and a repeat moves to the next field, so the two slots never share a field [D].
+- **Analogy.** People rarely apply an analogue they have just read until they are explicitly told to. Transfer was high once hinted, and the analogue came from a semantically distant domain (a military story for a medical problem; Gick & Holyoak 1980 abstract, HC §2.6) [M]. So the brief does the hinting. Dunbar's lab observations found that distant analogies served explanation more often than discovery (HC §2.6) [W: observational, a few labs, cited from memory]. This slot is therefore a bet, and the validation plan tests it.
 - **Grounded import.** It follows the conventional-base-plus-atypical-element pattern (Uzzi 2013, HC §7) [M, correlational]. The *generator* chooses the base, so the orchestrator never names the typical answer in a brief. The matcher's "adjacent" grade means these ideas are not discarded as typical.
 
 **Rejected.**
@@ -243,25 +194,13 @@ The user then confirms the criteria, unless they asked for an unattended run.
 
 **Job.** Explore each direction in depth.
 
-**Design.**
-
-- **Agents.** Four fresh subagents run in parallel.
-- **Brief contents.** Each brief gets:
-  - the function, structure and context;
-  - the hard criteria;
-  - one direction.
-- **Each generator's list.**
-  - It is numbered, and every idea must use a mechanism not already on it.
-  - It stops at 12 ideas, or at saturation (two attempts in a row that only restate an existing mechanism).
-  - It includes odd ideas, as long as they meet the hard criteria.
-- **Output.** Each generator writes its list to a file.
-
 **Evidence.**
 
 - **In-context regeneration.** Keeping prior ideas visible and asking each new one to differ was the most effective method in NoveltyBench. It does not fix the underlying distributional deficit (SUB §1.2; LLM §6) [M].
-- **Differ, don't imitate.** Prior ideas shown as material to differ from raise diversity, while ideas shown as examples to imitate lower it (SUB §1.2–1.3) [M].
+- **Differ, don't imitate.** Prior ideas shown as material to differ from raise diversity, while ideas shown as examples to imitate lower it slightly (SUB §1.2–1.3) [M] for the first, [W] for the second (see principle 2). Si et al. kept prior idea titles in view and still plateaued at about 5% unique, so the effect is bounded (SUB §1.2).
 - **Persistence.** Depth within one category is one of the two routes to originality (HC §6) [M].
-- **Serial order.** Later ideas are more original (HC §4.4) [S]. This is why the brief says to keep going.
+- **Serial order.** Later ideas are more original in human divergent-thinking tasks (HC §4.4) [S]. That an LLM's numbered list behaves the same way is [D]. It is one reason for a 12-idea quota rather than a handful.
+- **Equal length (80–120 words per write-up).** It controls the judge's verbosity bias (WR rule 14) [M for the bias in strong judges (step 7), M for length control as the fix]. It is enforced here, in the generator brief, so pooling can copy candidates verbatim and the orchestrator's text never reaches the judge [D].
 - **Writing to files.** It keeps the orchestrator's summary from becoming the bottleneck (SUB rule 14) [V].
 - **Visible numbering.** It makes the quota checkable (WR rule 17) [M].
 - **The 12-idea cap and the saturation rule.** Both are [D]. Meincke and Si saw depletion only at hundreds to thousands of ideas.
@@ -269,24 +208,20 @@ The user then confirms the criteria, unless they asked for an unattended run.
 **Rejected.**
 
 - *One idea per agent.* That buys one sample from the mode per agent.
-- *Debate between generators.* It is no better than voting at equal budget, and conformity collapses the pool (SUB §2) [S].
-- *Soft criteria in the briefs.* Generators would filter early and lose recall.
+- *Debate between generators.* It is no better than voting at equal budget (SUB §2.2) [S]. Conformity would shrink the pool (SUB §2.3) [M: inferred from reasoning tasks; no direct measurement on idea pools].
+- *Soft criteria in the briefs.* Generators would filter early and lose recall (WR rule 16) [V].
 
 ### 5. Pool
 
-**Job.** Turn about 40 raw ideas into distinct candidates without the orchestrator's rewrite reaching the judge.
+**Job.** Turn about 40 raw ideas into distinct candidates without the orchestrator's wording reaching the judge.
 
-**Design.**
-
-1. Cluster the ideas by mechanism.
-2. For each cluster, take the strongest *original* idea, with its "Meets requirements" lines, and fit it to 80–120 words. That text is the cluster's candidate.
-3. If fewer than 6 clusters exist, run one refill round with two unused directions. The refill briefs list no existing clusters, so typical answers cannot leak in.
+**Design.** As in `SKILL.md` step 5. The refill briefs list no existing clusters, so typical answers cannot leak in.
 
 **Evidence.**
 
 - **Deduplication.** Most raw ideas are near-duplicates, so deduplicate before judging (SUB rule 8) [S].
-- **Equal length.** It controls the judge's verbosity bias (WR rule 14) [S].
-- **Original text.** It keeps the orchestrator out of the funnel (SUB rule 14) [V].
+- **Original text, verbatim.** It keeps the orchestrator out of the funnel (SUB rule 14) [V]; length is already equal from step 4. The whole entry is copied, because for a naming request the name sits in the entry's heading; preferring in-range entries is the only length control left once pooling cannot trim [D].
+- **`pool.md` with member lists.** It makes "every idea is in exactly one cluster" checkable, and the rule that no two clusters share a mechanism stops the agent padding the count to 6 to skip the refill [D; writing-for-agents on completion criteria].
 
 **Limitation.** Clustering is an LLM judgement made without embeddings. If an embedding tool is available, use it.
 
@@ -294,88 +229,55 @@ The user then confirms the criteria, unless they asked for an unattended run.
 
 **Job.** Grade each cluster against the typical set, with reasons the user can see.
 
-**Design.**
-
-- **Inputs.** A fresh matcher sees only:
-  - the cluster mechanisms;
-  - the five typical answers.
-- **Grades.** It grades each cluster:
-  - **typical:** same mechanism as a typical answer;
-  - **adjacent:** a typical base plus an element that changes how it works;
-  - **distinct:** neither.
-
-  Each grade comes with the closest typical answer and the mechanism they share.
-- **Outcome.**
-  - Typical clusters leave the shortlist, and the strongest of them becomes the hidden typical candidate.
-  - Adjacent clusters stay in.
-
 **Evidence.**
 
-- This is still an LLM judgement. It is narrowed to comparing mechanisms against concrete references, which is a far easier task than rating "how novel" an idea is. Its reasoning is exposed to the user, and the matcher did not cluster the pool, so it is not anchored by it [D].
-- Keeping adjacent ideas follows the Uzzi pattern (HC §7) [M].
+- This is still an LLM judgement. It is narrowed to comparing mechanisms against concrete references, which is a far easier task than rating "how novel" an idea is, and its reasoning is exposed to the user [D].
+- **Why a separate agent.** The narrowing comes from the task, so the orchestrator could run the same comparison. What it could not do is grade at arm's length: it chose the directions *as* low-probability and wrote the cluster mechanisms, so it would be grading its own pipeline's output, and the expected failure is a cluster from a "low-probability" direction graded distinct because of where it came from. This applies principle 4 (agents that did not generate) by analogy with self-preference (SUB §4.1, rule 9) [M]; that it applies to grading one's own clusters is [D]. The matcher sees mechanism lines only, so it costs one cheap dispatch. Ablation 3 tests it.
+- **No typical cluster.** Low-probability directions often yield none, which would leave step 7 without a bar. The orchestrator then writes the most-named typical answer up as the typical candidate and discloses that it did. This is the one place its wording reaches the judge, and it has an interest in a weak bar, so the disclosure lets the user discount the comparison [D].
+- Keeping adjacent ideas follows the Uzzi pattern (HC §7) [M, correlational: high-impact papers pair conventional and atypical combinations; it does not show the pattern causes impact].
 
 ### 7. Judge
 
 **Job.** Score usefulness without favouring the typical, the first position, the longer text, the familiar, or the judge's own style.
 
-**Design.**
-
-- **Inputs.** A fresh judge receives:
-  - the criteria;
-  - the candidates, under random letters, in random order, with the typical candidate hidden among them.
-- **Per-criterion verdicts.** For each criterion it gives a quote, then yes, no, or unclear. An unfamiliar approach that is hard to verify gets *unclear*, not no.
-- **Second pass.** The judge runs again with the candidate order reversed.
-- **Optional third pass.** If another model family is available, it judges a third time. Keeping it as a separate pass stops the model effect being confounded with the order effect.
-- **Hard criteria.** A "no" in any pass eliminates the candidate. An "unclear" keeps it, flagged for the user.
-- **Score.** The yes-count on soft criteria, averaged over the passes. Ties go to the candidate with fewer unclear answers.
+**Design.** As in `SKILL.md` step 7 and `briefs/judge.md`. The other-model-family judge runs as its own third pass, so the model effect is not confounded with the order effect.
 
 **Evidence.**
 
 | Claim | Source | Strength |
 |---|---|---|
 | Position bias: GPT-4 was consistent under order swap only 65% of the time | SUB §4.1 | [S] |
-| Verbosity bias and self-preference | SUB §4.2; WR §12 | [S] |
+| Verbosity bias | SUB §4.1; WR §12 | [M]: GPT-4 resisted Zheng et al.'s padding attack in 91% of cases (failure rate 8.7%), so the bias is weaker in strong judges |
+| Self-preference | Panickssery 2024, Wataoka 2024 (WR §12) | [M]: Zheng et al. measured +10% (GPT-4) but wrote that they "cannot determine" whether the bias exists |
 | Low-perplexity (familiarity) preference | Wataoka 2024, WR §12 | [M] |
 | Quoting evidence before the verdict, order swaps, neutral labels | WR rule 14 | [M] |
-| Judge panels drawn from several model families | Verga 2024 | [M] |
-| LLM judges agree with experts about novelty at roughly chance level | SUB §4.4; LLM §3 | [S] |
+| Judge panels drawn from several model families | Verga 2024, SUB §4.2, rule 9 | [M] |
+| LLM judges agree with experts about novelty at roughly chance level | SUB §4.4; LLM §3 | [S]. Expert reviewers agreed with each other only 56.1% of the time (best LLM 53.3%), so novelty is hard for humans to rate too; this supports showing evidence to the user rather than trusting any single rater |
+
+The bias measurements come from 2023–2024 judges (GPT-4, Claude-v1, Llama 2). Their size in current models is unmeasured; the debiasing steps are cheap, so they stay.
 
 Two choices are design inferences [D]:
 
 - The "unclear" verdict is aimed at the familiarity bias. Requiring proof within 80–120 words would favour mechanisms the reader already knows.
-- Hiding the typical candidate among the others gives an honest bar.
+- Hiding the typical candidate among the others, so it is scored blind, gives an honest bar.
 
 **Rejected.**
 
-- *Pairwise tournaments.* Pairwise preferences flipped 35% of the time, against 9% for absolute scores (Tripathi 2025). The pool here is small [M, contested].
-- *Generators judging their own ideas.* Self-preference [S].
-- *"Rate creativity 1–10".* [S] against.
-- *Iterative self-refinement of the winners.* It is unreliable without an external signal (WR §11) [S].
+- *Pairwise tournaments.* Pairwise preferences flipped about 35% of the time, against 9% for absolute scores (Tripathi 2025, SUB §4.3). The pool here is small [M, contested].
+- *Generators judging their own ideas.* Self-preference (SUB §4.1, rule 9) [M] (see the table above).
+- *"Rate creativity 1–10".* [S] against: LLM creativity and novelty scores track experts poorly (SUB §4.4, rule 12); [M] for yes/no checklists instead (WR rule 15).
+- *Iterative self-refinement of the winners.* Self-correction without an external signal is unreliable for correctness (WR §11) [S]. For open-ended quality, Self-Refine did gain with specific feedback, so the reason that holds here is weaker: prefer selecting among several candidates over refining one (WR rule 13) [M].
 
 ### 8. Present
 
 **Job.** Give the user a shortlist they can actually choose from.
-
-**Design.**
-
-- **Shortlist.** The top 3–5 non-typical candidates.
-- **Search.** Look each one up for nearest existing work, and show what was found rather than a novelty verdict.
-- **Fields.** Each shortlisted idea gets six:
-  - the idea, with its mechanism and grade;
-  - what it departs from;
-  - the nearest existing work;
-  - the criteria it passed, failed, or left unclear;
-  - its main risk;
-  - its cheapest test.
-- **Typical candidate.** Report its score too, and lead with it if it won.
-- **Everything else.** List every other cluster that passed the hard criteria, one line each.
 
 **Evidence.**
 
 - **Shown, not judged.** Automated novelty checks miss prior art, so the neighbours are shown instead (SUB rule 13) [M].
 - **Cheapest test.** It addresses the gap between ideation and execution (LLM §4) [M].
 - **Human final pick.** It is backed by SUB rule 12 [S].
-- **The one-line list.** The LLM's top 49 ideas overlapped the human experts' top picks on only 17 (Si 2024, SUB §4.3). So the human sees beyond the LLM's own ranking [M].
+- **The one-line list.** When one human (the first author) reranked the pool, only 17 of the 49 ideas picked overlapped with the LLM ranker's picks (Si 2024, SUB §4.3). So the human sees beyond the LLM's own ranking [M].
 
 ---
 
@@ -383,13 +285,17 @@ Two choices are design inferences [D]:
 
 | Choice | Evidence |
 |---|---|
-| The opening states the real mechanism and its small-versus-large lever, not "you are incapable". | LLM §6–7 [S] |
+| The opening states the real mechanism and its small-versus-large lever, not "you are incapable". | LLM §6–7: [S] for convergence; [M] for the size of the input lever |
 | Calm imperative wording with no MUST or capital letters. The sealing rule carries its reason, which is to keep the typical set independent as a filter. | WR rules 6, 7 [M/V] |
-| Each step has a job, its steps, a *why*, and a done-when check. Citations live here, not in the skill. | WR rules 2, 6, 18 [V] |
-| Briefs are disclosed reference in `briefs/`, each listing its placeholders and their sources. | WR rule 18; writing-for-agents [V] |
+| Each step has one job, its steps, a *why* for each non-obvious rule, and a checkable done-when. Citations live here, not in the skill. | WR rule 2 [S]; rules 6, 18 [V]; the done-when check is from `writing-for-agents`, not the notes |
+| Visible counts: numbered lists and fixed quotas. | WR rule 17 [M] |
+| A checklist the agent copies into its reply and ticks off. | WR rule 3 [V] |
+| *Why* lines in `SKILL.md` and the briefs state human findings as human, and design bets as bets; the tags live here. | T2-Evidence audit; WR rule 6 [V] |
+| Briefs are disclosed reference in `briefs/`, each listing its placeholders and the `SKILL.md` step that produces each one. | WR rule 18; writing-for-agents [V] |
 | No example ideas anywhere. The bike-rack example illustrates the *framing* format, not an idea. | WR rule 9 [S] |
-| Positive targets: "each new idea uses a mechanism none above uses", "judge each candidate on its own". | WR rule 5 [M] |
-| Leading words: *typical set*, *sealed*, *direction*, *mechanism*, *saturation*, *adjacent*. | writing-for-agents |
+| Positive targets: "each new idea uses a mechanism none above uses", "judge each candidate on its own". A prohibition stays only as a guardrail after its positive, e.g. "the brief carries these placeholders and nothing more", then what that leaves out. | WR rule 5 [M]; writing-for-agents |
+| Leading words, used with one meaning across `SKILL.md` and the briefs: *typical set*, *sealed*, *direction*, *mechanism*, *saturation*, *hard*/*soft*, *adjacent*, *candidate*, *pass*. | writing-for-agents |
+| The "Without subagents" branch stays at the end of `SKILL.md`, behind a pointer in the opening that sends the agent there before step 1, because it changes steps 3, 4, 6 and 7. | writing-for-agents (disclose branch-only reference behind a pointer) |
 
 ---
 
@@ -400,7 +306,7 @@ Two choices are design inferences [D]:
 - **Claude judging Claude.** This remains true unless another model family is used. Blinding, length control, the unclear verdict and the checklist reduce self-preference but do not remove it.
 - **Absolute novelty.** Novelty is measured relative to the typical set and a web search, not to the world.
 - **Mechanism judgements.** Clustering and matching are still LLM judgements about mechanisms. Their reasoning is shown to the user so it can be checked.
-- **A new typical.** If many people run this exact process, its outputs could become a new shared typical (Doshi & Hauser). The random draws partly protect against this.
+- **A new typical.** If many people run this exact process, its outputs could become a new shared typical. Doshi & Hauser found AI help homogenises groups of writers (LLM §3) [S]; extending that to this process, and the claim that the random draws partly protect against it, are [D].
 
 ---
 
@@ -465,3 +371,8 @@ Keep only the parts that earn their cost.
   - Every brief lists its placeholders.
   - Citation strengths are corrected: exhortation is a small effect rather than none; in-context regeneration is [M]; 15× is [V]; Gick & Holyoak is restated correctly; Tian is [D] for typicality; saturation counts are [D].
   - The single-agent ablation is added.
+- **Audits (T2-Trim).** Pooling copies each candidate verbatim; the 80–120-word length moved into the generator brief. The matcher's "Shared" field was dropped as unused.
+- **Audits (T2-Writing).** Pooling writes `pool.md` with member lists; done-when lines made exhaustive (steps 3, 5, 7, 8); a pointer to "Without subagents" added to the opening; step 7's *why* moved beside the dispatch it explains.
+- **Audits (T3-Evidence).** Twenty load-bearing claims checked against primary sources. Meincke's example-seeding result downgraded to [W]; the sealing rule's reason now rests on examples being copied. Verbosity and self-preference downgraded to [M]. Ward's abstract-framing claim re-sourced to Ward, Patterson & Sifonis 2004. Si's human reranking attributed to one person; the human baseline for novelty agreement added; the judge-bias evidence dated to 2023–2024 models.
+- **Audits (T3-Trim).** Removal simulated for every step, brief and field; none removed. Cut: the generator's "keep going" line (the 12-idea quota already forces depth) and the typical sampler's separate-calls *why* (the brief and done-when force it). The matcher's justification restated: not anchoring, but the orchestrator grading its own directions. `DESIGN.md`: pure "As in `SKILL.md`" pointers, the level overview, principle 7 and the role table removed.
+- **Audits (T3-Writing).** Dry-run on a naming request. Briefs are sent from below `---`; second random field drawn from the same list without repeats; candidates copied as whole entries, preferring in-range ones; a written-up typical candidate when no cluster is typical, disclosed to the user; same judge labels across passes; "Without subagents" covers matching; the shortlist is a fixed top 5.

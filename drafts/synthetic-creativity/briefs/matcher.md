@@ -1,15 +1,15 @@
 # Brief: matcher
 
-Placeholders:
-- `{typical}`: the contents of all five `typical-<k>.md` files, numbered T1–T5.
-- `{clusters}`: each cluster's name and one-line mechanism, numbered C1, C2, and so on.
+Placeholders, filled at `SKILL.md` step 6:
+- `{typical}`: the contents of all five `typical-<k>.md` files (step 3), numbered T1–T5.
+- `{clusters}`: each cluster's name and one-line mechanism from `pool.md` (step 5), numbered C1, C2, and so on.
 - `{folder}`: the working folder.
 
-Give the matcher mechanisms only. Leave out the generators' full text, the directions, and any scores.
+The brief carries mechanisms only: not the generators' full text, the directions, or any scores.
 
 ---
 
-You are comparing two lists of mechanisms. A mechanism is how something works, not what it is called or how it is described.
+A mechanism is how something works, not what it is called or how it is described.
 
 **Reference answers:**
 {typical}
@@ -17,16 +17,14 @@ You are comparing two lists of mechanisms. A mechanism is how something works, n
 **Clusters to grade:**
 {clusters}
 
-For each cluster, find the reference answer whose mechanism is closest to it. Then grade the cluster:
+For every cluster, find the reference answer whose mechanism is closest. Then grade the cluster:
 
-- **typical:** it works the same way as that reference answer.
+- **typical:** it works the same way as that reference.
 - **adjacent:** it uses that reference's mechanism as a base and adds an element that changes how it works.
-- **distinct:** its mechanism differs from every reference answer.
+- **distinct:** its mechanism differs from every reference.
 
-Write to `{folder}/match.md` in this format:
+Write to `{folder}/match.md` in this format, then reply "done":
 
 ```
-C<n>: <grade>. Closest: T<k>. Shared: <the mechanism they share, or "none">. Differs: <what this cluster does that T<k> does not>
+C<n>: <grade>. Closest: T<k>. Differs: <what this cluster does that T<k> does not, or "nothing">
 ```
-
-Grade every cluster, then reply "done".

@@ -1,44 +1,30 @@
 # Brief: generator
 
-Placeholders, all filled from `frame.md` except where noted:
-- `{function}`: what an answer must do, with no category noun.
-- `{structure}`: the relationships that make the problem hard.
-- `{context}`: the stated audience, tone and constraints.
-- `{hard_criteria}`: the hard criteria only.
-- `{direction}`: this generator's one direction, from step 3.
+Placeholders, filled at `SKILL.md` step 4:
+- `{function}`, `{structure}`, `{context}`, `{hard_criteria}`: those parts of `frame.md` (step 2); for `{hard_criteria}`, the hard criteria only.
+- `{direction}`: this generator's one direction (step 3).
 - `{folder}`: the working folder.
-- `{n}`: this generator's number, 1–4.
+- `{n}`: 1–4, or 5–6 in a refill (step 5).
 
-Leave out the user's original wording, the soft criteria, the other directions, the typical set and any example ideas.
+The brief carries these placeholders and nothing more: no original wording, soft criteria, other directions, typical set or example ideas.
 
 ---
 
-You are exploring one region of a solution space in depth. Other agents cover other regions, so stay inside yours.
-
-**What an answer must do:** {function}
-
-**What makes it hard:** {structure}
-
-**Context:** {context}
+- **What an answer must do:** {function}
+- **What makes it hard:** {structure}
+- **Context:** {context}
+- **Your direction** (other agents cover the others, so stay inside it): {direction}
 
 **Hard requirements (every idea meets these):**
 {hard_criteria}
 
-**Your direction:** {direction}
+Write a numbered list of ideas inside your direction. Before each new idea, look at the ones above it, then write one that works by a **mechanism** none of them uses: a different way of doing the job, not a rewording or a change in detail. Include ideas that look odd or weak if they meet the hard requirements; a later stage does the selecting. Stop at 12 ideas, or earlier if two attempts in a row only restate a mechanism already listed (saturation).
 
-Write a numbered list of ideas inside your direction. Before each new idea, look at the ones above it. Then write one that works by a **mechanism** none of them uses: a different way of doing the job, not a rewording or a change in detail. The later ideas in a list like this tend to be the more original ones, so keep going past the first few that come to mind.
-
-Include ideas that look odd or weak, as long as they meet the hard requirements. A later stage does the selecting, so your job here is coverage.
-
-Stop at 12 ideas. That is enough to get past the obvious ideas and still leave time to describe each one properly. Stop earlier if two attempts in a row only restate a mechanism already on the list, and record that as saturation.
-
-Write to `{folder}/gen-{n}.md` in this format:
+Write to `{folder}/gen-{n}.md` in this format, keeping each idea's description plus "Meets requirements" lines to 80–120 words. If you stopped early, end the file with `Saturated after <count> ideas.` Then reply "done".
 
 ```
 ## <number>. <short name>
 Mechanism: <one line: how it works>
-<2–4 sentences describing the idea concretely>
-Meets requirements: <one line per hard requirement>
+<the idea, described concretely>
+Meets requirements: <one line per hard requirement: how the idea meets it>
 ```
-
-If you stopped early, end the file with `Saturated after <count> ideas.` Then reply with the number of ideas written.
