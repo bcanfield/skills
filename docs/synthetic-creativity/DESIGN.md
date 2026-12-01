@@ -6,14 +6,14 @@
 
 ### Notes
 
-All notes are in `docs/research/` at the repository root (`skills/docs/research/`), not inside this draft folder:
+All notes are in this folder (`docs/synthetic-creativity/`), next to this file:
 
 | Tag | Note | Caveat |
 |---|---|---|
-| **HC** | `human-creativity.md` | Mostly checked at abstract level. Eight classic references (including Gentner 1983, Hayes 1989, Dunbar 1997), the Stein 1953 quotation and two study details were cited from memory. |
-| **LLM** | `llm-creativity-limits.md` | — |
-| **SUB** | `subagents-for-ideation.md` | — |
-| **WR** | `writing-for-llms.md` | — |
+| **HC** | `2026-11-30-human-creativity.md` | Mostly checked at abstract level. Eight classic references (including Gentner 1983, Hayes 1989, Dunbar 1997), the Stein 1953 quotation and two study details were cited from memory. |
+| **LLM** | `2026-11-30-llm-creativity-limits.md` | — |
+| **SUB** | `2026-12-01-subagents-for-ideation.md` | — |
+| **WR** | `2026-12-01-writing-for-llms.md` | — |
 
 ### Strength tags
 

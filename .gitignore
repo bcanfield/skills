@@ -1,0 +1,4 @@
+# docs/<skill-name>/ holds a skill's docs. Only dated research docs (YYYY-MM-DD-<slug>.md) and DESIGN.md are committed.
+docs/*/*
+!docs/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md
+!docs/*/DESIGN.md

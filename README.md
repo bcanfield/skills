@@ -12,6 +12,7 @@ npx skills add bcanfield/skills
 | --------- | -------- |
 | `skills/` | Ready-to-use skills |
 | `drafts/` | Skills in progress |
+| `docs/<skill-name>/` | Each skill's design notes and dated research |
 
 ## Skills
 
