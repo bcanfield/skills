@@ -412,4 +412,13 @@ Keep only the parts that earn their cost.
   - **Still watching:**
     - patterned disagreement between Opus and Codex passes (Opus mostly unclear on criteria 5–6, Codex on criterion 2);
     - the recurring "one dominant layout" risk, which is domain-specific and already caught by step 2's soft criteria.
+- **v4.3 (ready).** After test run 4 (artifacts in `test-run-4/`):
+  - **Confirmed:**
+    - the draw ran once from `fields.txt`;
+    - session length became judgeable (yes on 22–23 of 26 candidates per pass);
+    - known ideas were demoted (Poly Bridge, Light House).
+  - **One change:** step 2's done-check now requires each criterion to be answerable from an 80–120-word description. In 3 of 4 runs, one experiential soft criterion ("fun from session one", "unplanned outcomes worth telling", "fun in the first five minutes") came back unclear for nearly every candidate, which left scores resting on two criteria. Experiential qualities belong in each idea's risk and cheapest test, where they can actually be checked.
+  - **Not adopted, though each worked in practice:** passing judge candidates by file, and starting generators before the samplers finish.
+  - **Still open:** generators borrowing the drawn field's setting, and patterned disagreement between Opus and Codex. Averaging absorbs the second.
+  - **Promoted** from `drafts/` to `skills/`.
 - **Audits (T3-Writing).** Dry-run on a naming request. Briefs are sent from below `---`; second random field drawn from the same list without repeats; candidates copied as whole entries, preferring in-range ones; a written-up typical candidate when no cluster is typical, disclosed to the user; same judge labels across passes; "Without subagents" covers matching; the shortlist is a fixed top 5.

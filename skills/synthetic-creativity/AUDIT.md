@@ -44,7 +44,7 @@ T1-Evidence → T1-Trim → T1-Writing → T2-Evidence → T2-Trim → T2-Writin
 - **Keep the pieces consistent.** Placeholders in the briefs, the instructions in `SKILL.md` that fill them, and the step numbers in all three files must stay in sync.
 - **What not to do:**
   - Don't commit.
-  - Don't touch files outside `drafts/synthetic-creativity/`, apart from appending to the log.
+  - Don't touch files outside `skills/synthetic-creativity/`, apart from appending to the log.
   - Don't change the research notes. If a note is wrong, say so in the log.
 - **Log entry.** Append to `AUDIT-LOG.md` under a heading `## <audit id>`, containing:
   - the findings;

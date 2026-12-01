@@ -39,7 +39,7 @@ Write `frame.md` with four parts:
 
 Show the user the criteria compactly and ask what is missing or wrong, unless they asked you to run unattended.
 
-**Done when:** each criterion can be answered yes or no for a single idea, at least 2 are soft, each soft criterion is one that some plausible ideas would fail, the function contains no category noun, and the user has confirmed the criteria or asked you to run unattended.
+**Done when:** each criterion can be answered yes or no from an 80–120-word description of a single idea, at least 2 are soft, each soft criterion is one that some plausible ideas would fail, the function contains no category noun, and the user has confirmed the criteria or asked you to run unattended.
 
 ## 3. Directions and typical set
 
