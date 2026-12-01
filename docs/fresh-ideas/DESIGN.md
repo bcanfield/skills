@@ -421,4 +421,19 @@ Keep only the parts that earn their cost.
   - **Not adopted, though each worked in practice:** passing judge candidates by file, and starting generators before the samplers finish.
   - **Still open:** generators borrowing the drawn field's setting, and patterned disagreement between Opus and Codex. Averaging absorbs the second.
   - **Promoted** from `drafts/` to `skills/`.
+- **v4.4: after test run 5.** The first run in a new domain, a fun Claude Code mod concept. Artifacts are in `test-run-5/`. The run followed v4.2, so the v4.3 check had not yet been tested. Its judge files were not saved, so its scores are unverified.
+  - **What held in the new domain:**
+    - an independent, near-unanimous typical set;
+    - the draw from `fields.txt`;
+    - distinct directions;
+    - verbatim pooling;
+    - grades that follow the mechanism definition;
+    - blind, reversed judging;
+    - demotion of known ideas.
+  - **One change, to step 2's done-check:** each criterion must be answerable from the description alone, *with no outside facts the judge can't see*. In run 5 a hard criterion ("built only from documented mod features") depended on a feature list that step 2 wrote itself and the judges never saw. One Codex "no" ruled out the typical bar and another idea on that basis, the first time Opus/Codex disagreement changed an outcome. The wording is deliberately narrow: general-knowledge criteria such as solo scope worked in runs 1–4 and stay allowed.
+  - **Watch:** a criterion that contradicts the request. "Ignorable" contradicted the user's "something to *do* for fun", was approved at confirmation, and penalised 4 of the top 5 ideas. The candidate fix, showing each criterion beside the request words it comes from, waits for a second occurrence [n=1].
+  - **No change:**
+    - ties at 3.00 (runs 2 and 5): watching, since sharper criteria should break them;
+    - known-idea demotion dropping a 4.00 idea: the idea is still shown, with its prior art;
+    - generators borrowing the drawn field's setting (runs 1, 4 and 5): mechanisms still differ.
 - **Audits (T3-Writing).** Dry-run on a naming request. Briefs are sent from below `---`; second random field drawn from the same list without repeats; candidates copied as whole entries, preferring in-range ones; a written-up typical candidate when no cluster is typical, disclosed to the user; same judge labels across passes; "Without subagents" covers matching; the shortlist is a fixed top 5.
