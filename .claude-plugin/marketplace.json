@@ -1,0 +1,17 @@
+{
+  "name": "bcanfield",
+  "owner": {
+    "name": "Brandin Canfield",
+    "url": "https://github.com/bcanfield"
+  },
+  "description": "Brandin Canfield's agent skills for engineering, as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "bcanfield-skills",
+      "source": "./",
+      "description": "Brandin Canfield's agent skills for working unattended (afk) and for generating ideas outside the typical answer (fresh-ideas).",
+      "category": "productivity",
+      "keywords": ["skills", "productivity", "ideation", "autonomy"]
+    }
+  ]
+}
