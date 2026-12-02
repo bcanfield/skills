@@ -1,0 +1,15 @@
+{
+  "name": "bcanfield-skills",
+  "description": "Brandin Canfield's agent skills for engineering: working unattended (afk) and for generating ideas outside the typical answer (fresh-ideas).",
+  "author": {
+    "name": "Brandin Canfield",
+    "url": "https://github.com/bcanfield"
+  },
+  "repository": "https://github.com/bcanfield/skills",
+  "license": "MIT",
+  "keywords": ["skills", "productivity", "ideation", "autonomy"],
+  "skills": [
+    "./skills/afk",
+    "./skills/fresh-ideas"
+  ]
+}

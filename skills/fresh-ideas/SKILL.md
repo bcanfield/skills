@@ -15,7 +15,7 @@ A **mechanism** is what the user does and why it matters, not the setting, theme
 - **The typical set stays sealed.** You write `directions.md` before the typical set is sampled and `pool.md` before you open it, and no generator brief ever carries it. Why: the typical set works as a filter only if it was sampled independently. In a brief it would act either as examples, which tend to get copied, or as an avoid list, which can prime what it names.
 - **Each subagent starts with a fresh context window**, not a fork of this conversation, which would carry in the framing this process avoids.
 
-Create a working folder for the run, in the session's scratchpad if one exists. To dispatch with a brief in `briefs/`, send only the text below its `---` line, with each placeholder filled from the source its header names. If you cannot dispatch subagents, read [Without subagents](#without-subagents) before step 1: it changes steps 3, 4, 6 and 7. Copy this checklist into your reply and tick it off as you go:
+Create a working folder for the run, in the session's scratchpad if one exists. To dispatch with a brief in `briefs/`, send only the text below its `---` line, with each placeholder filled from the source its header names. If you cannot dispatch subagents, read [Without subagents](#without-subagents) before step 1: it changes steps 3, 4, 6 and 7. If the user wants a much larger search than one run (many rounds or a large budget), read [Scaling up](scale.md) before step 1. Copy this checklist into your reply and tick it off as you go:
 
 ```
 - [ ] 1 Gate    - [ ] 2 Frame     - [ ] 3 Directions + typical set
